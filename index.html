@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#04060d">
+<title>RAG: Simple Hinglish Video</title>
+<style>
+:root{
+  --panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.1);--line:rgba(255,255,255,.14);
+  --text:#eef2ff;--muted:#aab3cc;
+  --blue:#4da3ff;--green:#34d399;--orange:#ffb020;--pink:#ff6b9a;--purple:#a78bfa;--teal:#2dd4bf;--red:#ff5d5d;--yellow:#ffd34d;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Inter,Roboto,system-ui,sans-serif;
+  --mono:"SF Mono",Consolas,"JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#04060d;color:var(--text);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+#wrap{position:absolute;inset:0 0 var(--bar,66px) 0;display:flex;align-items:center;justify-content:center}
+body.shot #wrap{inset:0}
+#stage{flex:0 0 auto;width:1280px;height:720px;position:relative;transform-origin:center center;border-radius:18px;overflow:hidden;
+  background:radial-gradient(900px 600px at 15% -10%,#22306a 0%,rgba(34,48,106,0) 60%),radial-gradient(800px 500px at 110% 110%,#3a1d5c 0%,rgba(58,29,92,0) 55%),#0a0f1f;
+  box-shadow:0 30px 90px rgba(0,0,0,.7)}
+body.shot #stage{border-radius:0}
+#stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+#chap{position:absolute;top:18px;left:26px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);z-index:3}
+#logo{position:absolute;top:16px;right:24px;font-size:13px;font-weight:800;color:var(--muted);z-index:3;letter-spacing:.06em}
+#scene{position:absolute;inset:0;padding:52px 70px 120px}
+#scene.enter{animation:sceneIn .7s ease both}
+@keyframes sceneIn{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+#cap{position:absolute;left:90px;right:90px;bottom:20px;text-align:center;font-size:24px;line-height:1.38;font-weight:500;color:#fff;
+  background:rgba(4,6,14,.82);border:1px solid rgba(255,255,255,.08);padding:10px 22px;border-radius:14px;z-index:4;backdrop-filter:blur(6px)}
+body.nocap #cap{display:none}
+
+/* reveal system */
+[data-at]{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .75s cubic-bezier(.2,.8,.2,1),box-shadow .4s,filter .4s;transition-delay:var(--d,0s)}
+.pop[data-at]{transform:scale(.4)}
+.fromL[data-at]{transform:translateX(-70px)}
+.fromR[data-at]{transform:translateX(70px)}
+.fromT[data-at]{transform:translateY(-40px)}
+[data-at].on.on{opacity:1;transform:none}
+[data-at].on.off,.off{opacity:0!important}
+.hl{box-shadow:0 0 0 3px var(--yellow),0 0 36px rgba(255,211,77,.45)!important;transform:scale(1.04)!important;transition-delay:0s!important}
+body.nofx *,body.nofx *::before,body.nofx *::after{transition:none!important;animation-delay:0s!important}
+body.nofx #scene.enter{animation:none}
+
+/* type */
+.h{font-size:37px;font-weight:800;letter-spacing:-.015em;margin:0 0 22px;display:flex;align-items:center;gap:14px;line-height:1.15}
+.badge{font-size:15px;font-weight:800;padding:6px 13px;border-radius:999px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);white-space:nowrap}
+.kicker{font-size:18px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c,var(--blue));border-radius:16px;padding:14px 18px;position:relative}
+.card b{display:block;font-size:20px;line-height:1.25}
+.card span{display:block;font-size:16px;color:var(--muted);margin-top:5px;line-height:1.4}
+.card i{font-style:normal}
+.row{display:flex;gap:18px}
+.col{display:flex;flex-direction:column;gap:14px}
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+.g3>*{flex:1}
+.tags{display:flex;gap:10px;justify-content:center}
+.tags span,.chip{display:inline-block;font-size:16px;font-weight:600;padding:7px 14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.chip.c{border-color:color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.ico{font-size:40px;line-height:1}
+.mono{font-family:var(--mono)}
+
+/* intro */
+.mega{display:flex;gap:26px}
+.mega .L{font-size:170px;font-weight:900;line-height:1;color:var(--c);display:inline-block;filter:drop-shadow(0 12px 40px color-mix(in srgb,var(--c) 45%,transparent))}
+.mega .L.hl{box-shadow:none!important;transform:scale(1.18) translateY(-6px)!important;filter:drop-shadow(0 0 30px var(--c))}
+.exp{width:300px;text-align:center;padding:18px}
+.exp i{font-size:38px;display:block;margin-bottom:6px}
+
+/* chat */
+.chat{width:560px;padding:0;overflow:visible;--c:var(--teal)}
+.chat-top{padding:12px 18px;font-weight:700;font-size:17px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.chat-body{padding:18px;display:flex;flex-direction:column;gap:14px;min-height:250px;position:relative}
+.b{max-width:80%;padding:12px 16px;border-radius:18px;font-size:19px;line-height:1.35}
+.b.user{align-self:flex-end;background:#2f6fe0;border-bottom-right-radius:6px}
+.b.bot{align-self:flex-start;background:rgba(255,255,255,.12);border-bottom-left-radius:6px}
+.b.good{background:rgba(52,211,153,.18);border:1px solid rgba(52,211,153,.5)}
+.stamp{position:absolute;right:26px;bottom:20px;border:4px solid var(--red);color:var(--red);font-weight:900;font-size:30px;padding:6px 16px;border-radius:10px;rotate:-10deg;background:rgba(40,0,0,.5);text-align:center;line-height:1.1}
+.stamp small{display:block;font-size:15px;font-weight:700;margin-top:3px}
+.prob{display:flex;gap:14px;align-items:flex-start;width:520px}
+.prob .ico{font-size:34px}
+
+/* analogy */
+.exam{flex:1;text-align:center;padding:22px}
+.exam .big{font-size:64px;line-height:1.1;margin:8px 0}
+.think{display:inline-block;font-size:19px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.1);margin-top:6px}
+.mapping{display:flex;gap:16px;margin-top:20px}
+.mapping .card{flex:1;display:flex;gap:12px;align-items:center}
+.mapping .card .ico{font-size:32px}
+
+/* flow */
+.lane{display:flex;align-items:center;position:absolute;left:0}
+.lane-l{position:absolute;left:0;font-size:15px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.node{width:124px;text-align:center;padding:12px 6px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c)}
+.node .ico{font-size:32px;display:block;margin-bottom:6px}
+.node b{font-size:15px;display:block;line-height:1.2}
+.arr{flex:0 0 36px;height:4px;margin:0 0;position:relative;background:linear-gradient(90deg,rgba(255,255,255,.15),var(--c,var(--blue)));border-radius:2px}
+.arr::after{content:"";position:absolute;right:-3px;top:-6px;border-left:11px solid var(--c,var(--blue));border-top:8px solid transparent;border-bottom:8px solid transparent}
+.arr.on::before{content:"";position:absolute;top:-4px;left:0;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff;animation:run 1.4s linear infinite}
+@keyframes run{from{left:0}to{left:calc(100% - 10px)}}
+.varr{width:4px;height:34px;margin:0 auto;position:relative;background:linear-gradient(180deg,rgba(255,255,255,.15),var(--c,var(--blue)))}
+.varr::after{content:"";position:absolute;bottom:-4px;left:-6px;border-top:11px solid var(--c,var(--blue));border-left:8px solid transparent;border-right:8px solid transparent}
+.vconn{position:absolute;border-left:3px dashed var(--teal)}
+.vconn span{position:absolute;left:10px;top:30px;white-space:nowrap;font-size:14px;color:var(--teal);font-weight:700}
+
+/* load */
+.src{display:grid;grid-template-columns:repeat(3,92px);gap:10px}
+.src div{background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:center;padding:8px 4px;font-size:13px;font-weight:600}
+.src div .ico{font-size:28px;display:block;margin-bottom:3px}
+.loader{padding:16px 18px;border-radius:16px;background:color-mix(in srgb,var(--teal) 16%,transparent);border:2px solid var(--teal);text-align:center;font-weight:800;font-size:18px}
+.txt{font-family:var(--mono);font-size:14px;line-height:1.5;color:#dfe6ff;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:430px}
+.meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.meta span{font-family:var(--mono);font-size:13px;padding:4px 10px;border-radius:8px;background:rgba(167,139,250,.18);border:1px solid rgba(167,139,250,.5)}
+pre.code{margin:0;font-family:var(--mono);font-size:14px;line-height:1.45;background:rgba(0,0,0,.42);border:1px solid var(--line);border-radius:14px;padding:14px 16px;white-space:pre;overflow:hidden;color:#e5e9f5}
+pre.code .c{color:#7d8aa8;font-style:italic}pre.code .s{color:#a5e8a0}pre.code .k{color:#ff8fb8}pre.code .n{color:#ffcf7a}
+pre.code .cb{border-radius:8px;transition:background .4s,box-shadow .4s;margin:0 -8px;padding:0 8px}
+pre.code .cb.hl{background:rgba(255,211,77,.13);box-shadow:inset 3px 0 0 var(--yellow)!important;transform:none!important}
+.outl{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+pre.out{margin:0;font-family:var(--mono);font-size:14px;line-height:1.45;background:rgba(255,211,77,.08);border:1px solid rgba(255,211,77,.35);border-radius:12px;padding:10px 14px;white-space:pre-wrap;color:#fff3c4}
+.warn{--c:var(--orange);display:flex;gap:12px;align-items:flex-start}
+.warn .ico{font-size:30px}
+
+/* chunking */
+.chunkbox{position:relative;height:96px}
+.docbar{position:absolute;inset:0;border-radius:14px;background:rgba(255,255,255,.08);border:2px solid var(--line);padding:12px 18px}
+.docbar b{font-size:18px}
+.docbar .lines{margin-top:10px;height:34px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.22) 0 5px,transparent 5px 12px);border-radius:3px}
+.chunks{position:absolute;inset:0;display:flex}
+.ch{width:220px;height:96px;flex:0 0 220px;margin-left:-22px;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);padding:10px 14px;font-weight:800;font-size:17px}
+.chunks .ch{padding-left:32px}
+.chunks .ch:first-child{margin-left:0;padding-left:14px}
+.ch small{display:block;font-weight:500;font-size:13px;color:var(--muted);margin-top:4px}
+.ovb{position:absolute;top:-8px;height:112px;width:22px;border-radius:6px;background:rgba(255,211,77,.35);box-shadow:0 0 18px rgba(255,211,77,.6)}
+.ovlabel{position:absolute;top:104px;left:150px;font-size:15px;font-weight:800;color:var(--yellow)}
+
+/* map */
+.map{position:relative;width:500px;height:300px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.25);
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:50px 50px}
+.map .ttl{position:absolute;left:12px;top:8px;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.pt{position:absolute;width:0;height:0}
+.pt .dot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c)}
+.pt span{position:absolute;left:13px;top:-11px;white-space:nowrap;font-size:14px;font-weight:600;color:#e6ebff}
+.pt.star .dot{background:none;box-shadow:none;left:-16px;top:-19px;width:auto;height:auto;font-size:32px;color:var(--yellow);text-shadow:0 0 16px var(--yellow)}
+.pt.star span{color:var(--yellow);font-weight:800;left:-78px;top:4px}
+.ring{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border:2px solid var(--yellow);border-radius:50%;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{from{transform:scale(.5);opacity:1}to{transform:scale(1.6);opacity:0}}
+.blob{position:absolute;border:2px dashed var(--c);border-radius:50%;background:color-mix(in srgb,var(--c) 10%,transparent)}
+.blob em{position:absolute;font-style:normal;font-size:13px;font-weight:800;color:var(--c);white-space:nowrap}
+svg.ov{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.draw{stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset 1.1s ease,opacity .4s!important}
+.draw.on{stroke-dashoffset:0}
+.vec{font-family:var(--mono);font-size:17px;padding:12px 16px;border-radius:12px;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.55);color:#bff6ec}
+
+/* table */
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table.t th{background:rgba(255,255,255,.1);text-align:left;padding:10px 14px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+table.t td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+table.t td.mono{font-family:var(--mono);font-size:14px;color:#bff6ec}
+
+/* prompt */
+.prompt{width:700px;padding:0;overflow:hidden;--c:var(--purple)}
+.prompt .ph{padding:10px 16px;font-weight:800;font-size:15px;border-bottom:1px solid var(--line);letter-spacing:.06em}
+.psec{margin:12px 14px;border-radius:12px;padding:10px 14px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);font-size:17px;line-height:1.45}
+.psec .lab{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--c);margin-bottom:3px}
+.psec .r{display:inline;border-radius:6px;padding:1px 3px}
+.mini{font-size:15px;padding:10px 12px;border-radius:12px;background:rgba(77,163,255,.14);border:1px solid rgba(77,163,255,.5);margin-bottom:10px}
+
+/* llm */
+.llm{width:200px;height:120px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(167,139,250,.35),rgba(77,163,255,.25));border:2px solid var(--purple);font-weight:800;font-size:20px}
+.dots span{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin:6px 3px 0;animation:bob 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-7px);opacity:1}}
+.cite{display:inline-block;margin-top:8px;font-size:15px;font-weight:700;padding:5px 12px;border-radius:999px;background:rgba(77,163,255,.2);border:1px solid var(--blue)}
+.ba{display:flex;gap:14px;align-items:center;font-size:20px;font-weight:800}
+.ba .x{color:var(--red);text-decoration:line-through}.ba .v{color:var(--green)}
+
+/* funnel */
+.fun{margin:0 auto;text-align:center;padding:16px 10px;font-weight:700;font-size:17px;clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);line-height:1.3}
+.fun small{display:block;font-weight:500;font-size:14px;opacity:.85}
+
+/* mistakes */
+.mk{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mk .card{--c:var(--red);padding:12px 16px}
+.mk .card b{font-size:18px}
+.mk .fix{display:block;font-size:15px;color:#a7f3d0;margin-top:6px}
+
+/* controls */
+#bar{position:fixed;left:0;right:0;bottom:0;height:var(--bar,66px);display:flex;align-items:center;gap:10px;padding:0 14px;background:#0b0f1c;border-top:1px solid rgba(255,255,255,.08);font-size:14px;z-index:10}
+body.shot #bar{display:none}
+#bar button,#bar select{font:inherit;color:#e8ecf8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:10px;height:38px;padding:0 12px;cursor:pointer}
+#bar button:hover{background:rgba(255,255,255,.16)}
+#play{min-width:46px;font-size:17px}
+#prog{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.12);position:relative;cursor:pointer;min-width:120px}
+#fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--purple));width:0}
+#prog i{position:absolute;top:-3px;width:2px;height:16px;background:rgba(255,255,255,.35)}
+#info{white-space:nowrap;color:#c9d1e8;min-width:210px;overflow:hidden;text-overflow:ellipsis}
+#time{white-space:nowrap;color:#8f98b3;font-variant-numeric:tabular-nums}
+#menu{position:fixed;right:14px;bottom:calc(var(--bar,66px) + 10px);width:330px;max-height:70vh;overflow:auto;background:#121830;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px;display:none;z-index:11}
+#menu.open{display:block}
+#menu a{display:block;padding:9px 12px;border-radius:9px;color:#e8ecf8;text-decoration:none;font-size:15px}
+#menu a:hover,#menu a.cur{background:rgba(77,163,255,.18)}
+#menu a b{color:#8f98b3;margin-right:8px;font-weight:600}
+#ov{position:fixed;inset:0;overflow:auto;background:rgba(3,5,12,.86);display:flex;align-items:center;justify-content:center;z-index:20}
+#ov .box{margin:auto;width:min(620px,92vw);background:#111832;border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:30px;text-align:center}
+#ov h1{margin:0 0 6px;font-size:34px}
+#ov p{color:#b8c0d8;margin:8px 0;line-height:1.5}
+#ov .go{font:inherit;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(90deg,#2f6fe0,#7c4dde);border:0;border-radius:14px;padding:14px 28px;margin:14px 6px 6px;cursor:pointer}
+#ov .alt{font:inherit;font-size:16px;color:#e8ecf8;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px 20px;cursor:pointer}
+#ov select{font:inherit;color:#e8ecf8;background:#0b1020;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px;max-width:100%}
+#ov small{color:#8f98b3;display:block;margin-top:12px;line-height:1.5}
+body.shot #ov{display:none}
+#stage{cursor:pointer}
+.touchonly,#rot{display:none}
+body.touch .kbd{display:none}
+body.touch .touchonly{display:inline}
+#rot{position:fixed;left:12px;right:12px;top:14px;z-index:9;text-align:center;font-size:16px;font-weight:700;line-height:1.4;padding:12px 14px;border-radius:14px;background:rgba(255,176,32,.16);border:1px solid rgba(255,176,32,.55);color:#ffe2a8}
+body.shot #rot{display:none!important}
+/* phone: landscape (short screen) or portrait (narrow screen) */
+@media (max-height:500px),(max-width:760px){
+  :root{--bar:48px}
+  #bar{gap:6px;padding:0 8px}
+  #bar button,#bar select{height:36px;padding:0 9px;border-radius:9px}
+  #play{min-width:42px}
+  #prog{min-width:40px}
+  #info,#time,#vsel{display:none}
+  #menu{right:8px;width:min(330px,calc(100vw - 16px));max-height:calc(100vh - var(--bar) - 24px)}
+  #ov .box{padding:18px 16px;border-radius:18px}
+  #ov .logo3{display:none}
+  #ov h1{font-size:24px}
+  #ov p{margin:6px 0;font-size:15px}
+  #ov .go{font-size:18px;padding:12px 22px;margin:8px 6px 4px}
+  #ov small{margin-top:8px}
+}
+@media (max-width:560px){#spd,#prev,#next{display:none}}
+@media (orientation:portrait) and (max-width:760px){#rot{display:block}}
+</style>
+</head>
+<body>
+<div id="rot">📱↻ Phone ko tircha (landscape) karo, video bada dikhega</div>
+<div id="wrap"><div id="stage"><div id="chap"></div><div id="logo">RAG · HINGLISH</div><div id="scene"></div><div id="cap"></div></div></div>
+
+<div id="bar">
+  <button id="prev" title="Pichla chapter (P)">⏮</button>
+  <button id="back" title="Pichli line (←)">◀</button>
+  <button id="play" title="Play / Pause (Space)">▶</button>
+  <button id="fwd" title="Agli line (→)">▶▶</button>
+  <button id="next" title="Agla chapter (N)">⏭</button>
+  <div id="prog"><div id="fill"></div></div>
+  <span id="time"></span>
+  <span id="info"></span>
+  <select id="vsel" title="Voice"></select>
+  <select id="spd" title="Speed"><option value="0.8">0.8x</option><option value="0.9">0.9x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select>
+  <button id="cc" title="Subtitles (C)">CC</button>
+  <button id="chapters" title="Chapters">☰</button>
+  <button id="fs" title="Full screen (F)">⛶</button>
+</div>
+<div id="menu"></div>
+
+<div id="ov"><div class="box">
+  <div class="logo3" style="font-size:54px">🔎🧩🤖</div>
+  <h1>RAG: bilkul simple, Hinglish mein</h1>
+  <p>19 chapters · animation · example · Python code · lagbhag 15 minute</p>
+  <p><label>Voice: <select id="vsel2"></select></label></p>
+  <button class="go" id="start">▶ Video shuru karo</button>
+  <div id="resumeWrap"></div>
+  <small><span class="kbd">Keyboard: Space = play/pause · ← → = line · N / P = chapter · F = full screen · C = subtitles<br></span><span class="touchonly">Video par tap = play / pause · ☰ = chapters · phone tircha karke dekho<br></span>Indian voice (English India ya Hindi India) Hinglish ke liye sabse achhi lagti hai.</small>
+</div></div>
+
+<script type="text/plain" id="code-mini">import math, re
+from collections import Counter
+# 1. Chunks (company ki policy)
+chunks = [
+    "Every employee gets 12 casual leaves and 10 sick leaves per year.",
+    "Employees can work from home 2 days a week with manager approval.",
+    "Salary is credited on the last working day of every month.",
+]
+# 2. Embed (toy): text -> word counts
+STOP = {"i", "do", "how", "the", "of", "a", "is", "on", "and", "per", "can", "with"}
+def embed(text):
+    words = re.findall(r"[a-z]+", text.lower())
+    return Counter(w.rstrip("s") for w in words if w not in STOP)
+# 3. Cosine similarity
+def cosine(a, b):
+    dot = sum(a[w] * b[w] for w in a)
+    na = math.sqrt(sum(v * v for v in a.values()))
+    nb = math.sqrt(sum(v * v for v in b.values()))
+    return dot / (na * nb)
+# 4. Index + retrieve
+index = [(c, embed(c)) for c in chunks]
+question = "How many casual leaves do I get?"
+q = embed(question)
+scored = sorted(((cosine(q, v), c) for c, v in index), reverse=True)
+for score, c in scored:
+    print(round(score, 2), "|", c[:38])
+# 5. Augment: prompt banao
+prompt = ("Answer only from the context.\n"
+          f"Context: {scored[0][1]}\nQuestion: {question}")
+print(prompt)</script>
+<script type="text/plain" id="code-load">from pypdf import PdfReader
+
+reader = PdfReader("hr_policy.pdf")
+pages = []
+for i, page in enumerate(reader.pages):
+    pages.append({"text": page.extract_text(),
+                  "source": "hr_policy.pdf",
+                  "page": i + 1})
+print(len(pages), "pages loaded")</script>
+
+<script>
+"use strict";
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function pyhl(src){
+  const re=/(#.*$)|([rf]?"(?:[^"\\\n]|\\.)*")|\b(import|from|def|for|in|return|if|not|and|with|as)\b|\b(\d+(?:\.\d+)?)\b/gm;
+  let out="",last=0,m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index));const t=esc(m[0]);
+    out+=m[1]?`<span class="c">${t}</span>`:m[2]?`<span class="s">${t}</span>`:m[3]?`<span class="k">${t}</span>`:`<span class="n">${t}</span>`;
+    last=re.lastIndex;
+  }
+  return out+esc(src.slice(last));
+}
+function codeBlocks(id,hlMap){
+  const lines=document.getElementById(id).textContent.split("\n");
+  const blocks=[];let cur={k:0,lines:[]};
+  for(const ln of lines){const m=ln.match(/^# (\d)\./);if(m){blocks.push(cur);cur={k:+m[1],lines:[]}}cur.lines.push(ln)}
+  blocks.push(cur);
+  return blocks.filter(b=>b.lines.length).map(b=>{const h=hlMap&&hlMap[b.k]!=null?` data-hl="${hlMap[b.k]}"`:"";return `<div class="cb"${h}>${pyhl(b.lines.join("\n"))}</div>`}).join("");
+}
+
+/* shared pieces */
+const P=(x,y,label,c,at,extra)=>`<div class="pt${extra||""}" ${at!=null?`data-at="${at}"`:""} style="left:${x}px;top:${y}px;--c:var(${c})"><div class="dot">${extra===" star"?"★":""}</div>${extra===" star"?'<div class="ring"></div>':""}<span>${label}</span></div>`;
+const node=(ico,label,c,at,d)=>`<div class="node pop" data-at="${at}" style="--c:var(${c});--d:${d||0}s"><span class="ico">${ico}</span><b>${label}</b></div>`;
+const arr=(c,at,d)=>`<div class="arr" data-at="${at}" style="--c:var(${c});--d:${d||0}s"></div>`;
+
+const SC=[
+/* 1 */{t:"RAG kya hai",h:`
+<div class="center">
+  <div class="kicker" data-at="0">Aaj ka topic · Hinglish mein</div>
+  <div class="mega">
+    <span class="L pop" data-at="0" data-hl="2" style="--c:var(--blue);--d:.15s">R</span>
+    <span class="L pop" data-at="0" data-hl="3" style="--c:var(--green);--d:.35s">A</span>
+    <span class="L pop" data-at="0" data-hl="4" style="--c:var(--orange);--d:.55s">G</span>
+  </div>
+  <div class="row">
+    <div class="card exp" data-at="1" data-hl="2" style="--c:var(--blue)"><i>🔎</i><b>Retrieval</b><span>Sahi jaankari dhoondo</span></div>
+    <div class="card exp" data-at="1" data-hl="3" style="--c:var(--green);--d:.25s"><i>🧩</i><b>Augmented</b><span>Sawaal ke saath jodo</span></div>
+    <div class="card exp" data-at="1" data-hl="4" style="--c:var(--orange);--d:.5s"><i>🤖</i><b>Generation</b><span>LLM jawab likhe</span></div>
+  </div>
+  <div class="tags" data-at="5"><span>Step by step</span><span>Animation</span><span>Real example</span><span>Python code</span></div>
+</div>`,L:[
+"Namaste! Aaj hum RAG ko bilkul simple tarike se, step by step samjhenge.",
+"RAG ka full form hai Retrieval Augmented Generation. Teen shabd, teen kaam.",
+"Retrieval matlab: aapke documents mein se sahi jaankari dhoondna.",
+"Augmented matlab: us jaankari ko user ke sawaal ke saath jodna.",
+"Generation matlab: LLM us jaankari ko padh kar jawab likhta hai.",
+"Har step hum animation, real life example, aur Python code ke saath dekhenge. Chalo shuru karte hain."]},
+
+/* 2 */{t:"Problem",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--red)">Problem</span>LLM akela kya galti karta hai?</div>
+<div class="row" style="gap:28px">
+  <div class="card chat" data-at="0">
+    <div class="chat-top">🤖 Company HR Bot <span class="muted" style="font-weight:500;font-size:14px;margin:0">· sirf LLM, koi RAG nahi</span></div>
+    <div class="chat-body">
+      <div class="b user fromR" data-at="1">Mujhe saal mein kitni casual leave milti hai?</div>
+      <div class="b bot fromL" data-at="2">Aapko saal mein 20 casual leave milti hain. 😊</div>
+      <div class="stamp pop" data-at="2" style="--d:.7s">GALAT ❌<small>Policy mein: 12 leave</small></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card prob fromR" data-at="3" data-hl="3" style="--c:var(--orange)"><span class="ico">📅</span><div><b>Knowledge cutoff</b><span>Training ek date tak hoti hai. Uske baad ka kuch nahi pata.</span></div></div>
+    <div class="card prob fromR" data-at="4" data-hl="4" style="--c:var(--purple)"><span class="ico">🔒</span><div><b>Private data nahi pata</b><span>Company ke documents LLM ne kabhi dekhe hi nahi.</span></div></div>
+    <div class="card prob fromR" data-at="5" data-hl="5" style="--c:var(--red)"><span class="ico">🎭</span><div><b>Hallucination</b><span>Jawab nahi pata, phir bhi confident hokar bana deta hai.</span></div></div>
+    <div class="card pop" data-at="6" style="--c:var(--green);width:520px"><b>✅ RAG = in teeno ka solution</b></div>
+  </div>
+</div>`,L:[
+"Pehle problem samjho. Maan lo aapki company ne ek AI chatbot banaya, jo sirf LLM par chalta hai.",
+"Ek employee poochta hai: mujhe saal mein kitni casual leave milti hai?",
+"LLM confident hokar bolta hai: 20 leave. Lekin company ki policy mein 12 likha hai. Jawab galat hai.",
+"Aisa kyun hua? Pehla reason: LLM ki training ek date tak hoti hai. Usse aage ka use pata nahi. Isse knowledge cutoff kehte hain.",
+"Doosra reason: aapki company ke private documents LLM ne kabhi dekhe hi nahi.",
+"Teesra reason: jab LLM ko jawab nahi pata, tab bhi wo kuch bana deta hai. Isse hallucination kehte hain.",
+"RAG in teeno problems ka seedha solution hai."]},
+
+/* 3 */{t:"Open book exam",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--teal)">Example</span>Closed book vs open book exam</div>
+<div class="row" style="gap:24px">
+  <div class="card exam fromL" data-at="1" style="--c:var(--red)"><b>📕 Closed book exam</b><div class="big">🧑‍🎓💭</div><div class="think">"Shayad 20 leave?" 🤔</div><span>Sirf yaad se likho. Yaad nahi to guess.</span></div>
+  <div class="card exam fromR" data-at="2" data-hl="3" style="--c:var(--green)"><b>📗 Open book exam</b><div class="big">🧑‍🎓📚🔎</div><div class="think">"Page 3: 12 leave" ✅</div><span>Pehle sahi page dhoondo, phir padh kar likho.</span></div>
+</div>
+<div class="mapping">
+  <div class="card pop" data-at="4" style="--c:var(--blue)"><span class="ico">📚</span><div><b>Book</b><span>= aapke documents</span></div></div>
+  <div class="card pop" data-at="4" style="--c:var(--teal);--d:.25s"><span class="ico">🔎</span><div><b>Page dhoondhna</b><span>= Retriever</span></div></div>
+  <div class="card pop" data-at="4" style="--c:var(--purple);--d:.5s"><span class="ico">✍️</span><div><b>Jawab likhna</b><span>= LLM</span></div></div>
+</div>`,L:[
+"Ek simple example lo: exam.",
+"Closed book exam mein student sirf yaad se likhta hai. Yaad nahi to guess karta hai.",
+"Open book exam mein student pehle book mein sahi page dhoondta hai, phir us page ko padh kar jawab likhta hai.",
+"RAG mein LLM ko open book exam milta hai. Isliye jawab sahi aur proof ke saath aata hai.",
+"Book hai aapke documents. Sahi page dhoondne wala hai retriever. Aur jawab likhne wala hai LLM."]},
+
+/* 4 */{t:"Big picture",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--blue)">Big picture</span>Poora RAG system ek nazar mein</div>
+<div style="position:relative;height:400px">
+  <div class="lane-l" data-at="1" style="top:0;color:var(--orange)">1 · Indexing <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:600">(pehle se, ek baar)</span></div>
+  <div class="lane" data-hl="2" style="top:34px;border-radius:16px">
+    ${node("📄","Documents","--orange",1,0)}${arr("--orange",1,.2)}${node("✂️","Chunks","--orange",1,.35)}${arr("--orange",1,.5)}${node("🔢","Embeddings","--orange",1,.65)}${arr("--orange",1,.8)}${node("🗃️","Vector DB","--orange",1,.95)}
+  </div>
+  <div class="vconn" data-at="4" style="left:540px;top:140px;height:92px"><span>yahin search hota hai</span></div>
+  <div class="lane-l" data-at="3" style="top:200px;color:var(--blue)">2 · Query <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:600">(har sawaal par)</span></div>
+  <div class="lane" data-hl="4" style="top:234px;border-radius:16px">
+    ${node("❓","Sawaal","--blue",3,0)}${arr("--blue",3,.15)}${node("🔢","Embed","--blue",3,.3)}${arr("--blue",3,.45)}${node("🔎","Search","--teal",3,.6)}${arr("--blue",3,.75)}${node("🧩","Prompt","--green",3,.9)}${arr("--blue",3,1.05)}${node("🤖","LLM","--purple",3,1.2)}${arr("--blue",3,1.35)}${node("✅","Jawab","--green",3,1.5)}
+  </div>
+  <div class="chip" data-at="5" style="position:absolute;top:372px;left:0">👇 Ab har step detail mein</div>
+</div>`,L:[
+"Ab poora RAG system ek nazar mein dekhte hain. Isme do hisse hote hain.",
+"Pehla hissa: Indexing. Ye kaam pehle se, ek baar hota hai, jab documents aate hain.",
+"Documents ko load karo, chhote tukdon mein kaato, har tukde ko numbers mein badlo, aur vector database mein save karo.",
+"Doosra hissa: Query. Ye har sawaal par chalta hai, jab user kuch poochta hai.",
+"Sawaal ko bhi numbers mein badlo, database mein milte julte tukde dhoondo, unhe prompt mein daalo, aur LLM se jawab lo.",
+"Ab har step ko detail mein, example ke saath dekhte hain."]},
+
+/* 5 */{t:"Step 1: Load",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--orange)">Step 1</span>Documents load karna</div>
+<div class="row" style="align-items:center;gap:16px">
+  <div class="src">
+    <div class="pop" data-at="1"><span class="ico">📕</span>PDF</div><div class="pop" data-at="1" style="--d:.1s"><span class="ico">📝</span>Word</div><div class="pop" data-at="1" style="--d:.2s"><span class="ico">🌐</span>Website</div>
+    <div class="pop" data-at="1" style="--d:.3s"><span class="ico">🗄️</span>Database</div><div class="pop" data-at="1" style="--d:.4s"><span class="ico">📒</span>Wiki</div><div class="pop" data-at="1" style="--d:.5s"><span class="ico">✉️</span>Emails</div>
+  </div>
+  <div class="arr" data-at="2" style="--c:var(--teal);flex-basis:50px"></div>
+  <div class="loader pop" data-at="2" style="--d:.2s">⚙️ Loader<br><span class="muted" style="font-size:13px;font-weight:600">file → plain text</span></div>
+  <div class="arr" data-at="2" style="--c:var(--teal);flex-basis:50px;--d:.4s"></div>
+  <div class="fromR" data-at="2" style="--d:.5s">
+    <div class="txt">3.2 Casual leave<br>Every employee gets 12 casual leaves and 10 sick leaves per year...</div>
+    <div class="meta"><span class="pop" data-at="3">source: hr_policy.pdf</span><span class="pop" data-at="3" style="--d:.15s">page: 3</span><span class="pop" data-at="3" style="--d:.3s">updated: 2026-01</span></div>
+  </div>
+</div>
+<div class="row" style="margin-top:22px;align-items:flex-start">
+  <div data-at="4" style="width:620px"><pre class="code" style="font-size:13.5px">${pyhl(document.getElementById("code-load").textContent)}</pre><div class="outl">Output (example)</div><pre class="out">12 pages loaded</pre></div>
+  <div class="card warn" data-at="5" style="flex:1"><span class="ico">⚠️</span><div><b>Scanned PDF?</b><span>Usme text nahi, sirf photo hoti hai. Pehle OCR lagao, tab text milega. Tables ka bhi dhyan rakho.</span></div></div>
+</div>`,L:[
+"Step 1: Documents load karna.",
+"Aapka data alag alag jagah hota hai: PDF, Word files, website, database, wiki, ya emails.",
+"Loader ka kaam hai har file se saaf, plain text nikalna.",
+"Saath mein metadata bhi rakho: file ka naam, page number, date. Baad mein source dikhane aur filter karne mein ye kaam aata hai.",
+"Technical example: Python mein pypdf library se PDF ka har page ka text, source aur page number ke saath, aise nikalte hain.",
+"Dhyan rakho: scanned PDF mein text nahi hota, sirf photo hoti hai. Wahan pehle OCR lagana padta hai."]},
+
+/* 6 */{t:"Step 2: Chunking",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--orange)">Step 2</span>Chunking: document ke chhote tukde</div>
+<div class="chunkbox" data-at="0">
+  <div class="docbar" data-at="1" data-off="2"><b>📄 hr_policy.pdf · 50 pages ka lamba text</b><div class="lines"></div></div>
+  <div class="chunks">
+    <div class="ch pop" data-at="2" style="--c:var(--blue)">Chunk 1<small>Leave types...</small></div>
+    <div class="ch pop" data-at="2" style="--c:var(--purple);--d:.15s">Chunk 2<small>3.2 Casual leave...</small></div>
+    <div class="ch pop" data-at="2" style="--c:var(--blue);--d:.3s">Chunk 3<small>3.3 Sick leave...</small></div>
+    <div class="ch pop" data-at="2" style="--c:var(--purple);--d:.45s">Chunk 4<small>Carry forward...</small></div>
+    <div class="ch pop" data-at="2" style="--c:var(--blue);--d:.6s">Chunk 5<small>Holidays...</small></div>
+  </div>
+  <div class="ovb" data-at="3" style="left:198px"></div><div class="ovb" data-at="3" style="left:396px"></div><div class="ovb" data-at="3" style="left:594px"></div><div class="ovb" data-at="3" style="left:792px"></div>
+  <div class="ovlabel" data-at="3">↑ overlap: ye text dono chunks mein hai</div>
+</div>
+<div class="row" style="margin-top:42px">
+  <div class="card" data-at="4" style="--c:var(--red);flex:1"><b>😵 Bahut bada chunk</b><span>Faltu text zyada, jawab dhundhla, mehenga.</span></div>
+  <div class="card" data-at="4" style="--c:var(--orange);flex:1;--d:.2s"><b>🧩 Bahut chhota chunk</b><span>Context toot jata hai, aadhi baat milti hai.</span></div>
+  <div class="card pop" data-at="5" style="--c:var(--green);flex:1"><b>✅ Shuruaat ke liye</b><span>300 se 800 tokens · 10 se 20% overlap · phir test karo</span></div>
+</div>
+<div class="row" style="margin-top:16px">
+  <div class="card" data-at="6" style="--c:var(--blue);flex:1"><b>📏 Fixed size</b><span>Har N tokens par kaato. Simple aur fast.</span></div>
+  <div class="card" data-at="6" style="--c:var(--teal);flex:1;--d:.2s"><b>📑 Paragraph / heading</b><span>Document ki structure follow karo. Aksar best start.</span></div>
+  <div class="card" data-at="6" style="--c:var(--purple);flex:1;--d:.4s"><b>🧠 Semantic</b><span>Jahan topic badle wahan kaato. Smart, thoda slow.</span></div>
+</div>`,L:[
+"Step 2: Chunking, yaani document ko chhote tukdon mein kaatna.",
+"Kyun? Poori 50 page ki file har baar LLM ko bhejna mehenga hai, slow hai, aur LLM ka focus bhi bhatak jata hai.",
+"Isliye hum document ko chunks mein kaatte hain. Har chunk ek chhote paragraph jaisa hota hai, ek hi baat ke baare mein.",
+"Overlap ka matlab: do chunks ke beech thoda text dono mein repeat hota hai, taaki koi baat beech se kat na jaye.",
+"Bahut bade chunks mein faltu text zyada hota hai. Bahut chhote chunks mein context toot jata hai.",
+"Shuruaat ke liye aksar 300 se 800 tokens ka chunk aur 10 se 20 percent overlap try karte hain. Phir test karke adjust karte hain.",
+"Kaatne ke teen tarike: fixed size, paragraph ya heading ke hisaab se, aur semantic chunking, jo meaning badalne par kaatta hai."]},
+
+/* 7 */{t:"Step 3: Embeddings",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--orange)">Step 3</span>Embeddings: text ko numbers mein badlo</div>
+<div class="row" style="gap:30px;align-items:flex-start">
+  <div style="width:540px">
+    <div class="card" data-at="1" style="--c:var(--blue)"><span style="margin:0;color:#e6ebff">"Every employee gets 12 casual leaves and 10 sick leaves per year."</span></div>
+    <div class="varr" data-at="1" style="--d:.2s;--c:var(--teal)"></div>
+    <div class="chip c pop" data-at="1" style="--c:var(--purple);--d:.35s;display:table;margin:2px auto">🧠 Embedding model</div>
+    <div class="varr" data-at="1" style="--d:.5s;--c:var(--teal)"></div>
+    <div class="vec" data-at="1" data-hl="2" style="--d:.65s">[ 0.12, -0.48, 0.91, 0.05, -0.33, ... ]<br><span class="muted" style="font-size:14px;font-family:var(--font)">sainkdon ya hazaaron numbers = ek vector</span></div>
+    <div class="card warn" data-at="6" style="margin-top:16px"><span class="ico">⚠️</span><div><b>Same model dono jagah</b><span>Indexing aur query mein same embedding model. Hindi ya Hinglish data ho to multilingual model.</span></div></div>
+  </div>
+  <div class="map fromR" data-at="3">
+    <div class="ttl">Meaning map</div>
+    <div class="blob" data-at="4" data-hl="4" style="left:50px;top:40px;width:210px;height:150px;--c:var(--blue)"><em style="left:8px;bottom:-20px">leave wale</em></div>
+    <div class="blob" data-at="4" data-hl="4" style="left:300px;top:170px;width:180px;height:120px;--c:var(--green);--d:.2s"><em style="right:8px;top:-20px">salary wale</em></div>
+    ${P(110,95,"casual leave","--blue",3)}${P(90,160,"chhutti","--blue",3)}${P(175,135,"sick leave","--blue",3)}${P(205,65,"holiday list","--blue",3)}
+    ${P(330,230,"salary date","--green",3)}${P(400,195,"payslip","--green",3)}${P(370,265,"bonus","--green",3)}${P(330,95,"work from home","--purple",3)}
+    <div class="chip c pop" data-at="5" style="position:absolute;left:12px;top:244px;--c:var(--yellow);font-size:14px">"chhutti" ≈ "leave" ✅ meaning same</div>
+  </div>
+</div>`,L:[
+"Step 3: Embeddings. Ye RAG ka dil hai.",
+"Embedding model har chunk ko numbers ki ek lambi list mein badal deta hai. Isse vector kehte hain.",
+"Ye numbers text ka meaning pakadte hain. Ek vector mein sainkdon ya hazaaron numbers hote hain.",
+"Isse ek map ki tarah socho. Jinka meaning milta julta hai, wo map par paas paas aate hain.",
+"Casual leave, chhutti aur sick leave ek jagah. Salary, payslip aur bonus doosri jagah.",
+"Isliye RAG sirf same words nahi, same meaning bhi dhoondh leta hai. User chhutti likhe, to bhi leave wala chunk mil jata hai.",
+"Important: indexing aur query, dono mein same embedding model use karo. Hindi ya Hinglish data ho to multilingual model chuno."]},
+
+/* 8 */{t:"Step 4: Vector DB",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--orange)">Step 4</span>Vector database mein save karna</div>
+<div data-at="1"><table class="t">
+  <tr><th>id</th><th>vector</th><th>text</th><th>metadata</th></tr>
+  <tr><td>c1</td><td class="mono">[0.12, -0.48, ...]</td><td>Every employee gets 12 casual leaves...</td><td class="mono">hr_policy.pdf · p3</td></tr>
+  <tr><td>c2</td><td class="mono">[0.09, -0.41, ...]</td><td>Unused casual leaves do not carry forward...</td><td class="mono">hr_policy.pdf · p4</td></tr>
+  <tr><td>c3</td><td class="mono">[-0.55, 0.20, ...]</td><td>Salary is credited on the last working day...</td><td class="mono">payroll.pdf · p1</td></tr>
+</table></div>
+<div class="row" style="margin-top:16px;flex-wrap:wrap;gap:10px">
+  <span class="chip c pop" data-at="2" style="--c:var(--blue)">FAISS</span><span class="chip c pop" data-at="2" style="--c:var(--green);--d:.1s">Chroma</span><span class="chip c pop" data-at="2" style="--c:var(--teal);--d:.2s">pgvector (Postgres)</span><span class="chip c pop" data-at="2" style="--c:var(--purple);--d:.3s">Qdrant</span><span class="chip c pop" data-at="2" style="--c:var(--orange);--d:.4s">Pinecone</span><span class="chip c pop" data-at="2" style="--c:var(--pink);--d:.5s">Weaviate</span>
+</div>
+<div class="row" style="margin-top:18px">
+  <div class="card" data-at="3" style="--c:var(--red);flex:1"><b>🐢 Har vector se compare</b><span>Lakhon chunks ho to har sawaal par sabse compare karna slow.</span></div>
+  <div class="card" data-at="4" data-hl="4" style="--c:var(--green);flex:1"><b>🚀 Smart index (jaise HNSW)</b><span>Library ke index jaisa: seedha sahi shelf. Isse approximate nearest neighbor search kehte hain.</span></div>
+  <div class="card pop" data-at="5" style="--c:var(--teal);flex:0 0 240px"><b>✅ Indexing done</b><span>Naye documents aayein to update karo.</span></div>
+</div>`,L:[
+"Step 4: Vector database mein save karna.",
+"Har chunk ke liye hum teen cheezein save karte hain: uska vector, uska asli text, aur metadata.",
+"Kuch popular options: FAISS, Chroma, pgvector jo Postgres ke andar chalta hai, Qdrant, Pinecone aur Weaviate.",
+"Lakhon chunks ho to har sawaal par har ek se compare karna slow hoga.",
+"Isliye vector database ek smart index banata hai, jaise HNSW. Ye library ke index jaisa hai: seedha sahi shelf par le jata hai. Isse approximate nearest neighbor search kehte hain.",
+"Yahan indexing khatam. Ye kaam ek baar hota hai, aur jab naye documents aayein tab update hota hai."]},
+
+/* 9 */{t:"Step 5: Retrieval",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--blue)">Step 5</span>Retrieval: sahi chunks dhoondna</div>
+<div class="row" style="gap:30px;align-items:flex-start">
+  <div style="width:550px">
+    <div class="card" data-at="1" style="--c:var(--blue)"><b style="font-size:18px">❓ Mujhe saal mein kitni casual leave milti hai?</b></div>
+    <div class="varr" data-at="1" style="--d:.25s;--c:var(--teal);height:22px"></div>
+    <div class="vec" data-at="1" style="--d:.4s;font-size:15px;padding:8px 14px">query vector: [ 0.10, -0.45, 0.88, ... ]</div>
+    <div class="card" data-at="3" data-hl="3" style="--c:var(--yellow);margin-top:12px;padding:10px 14px">
+      <b style="font-size:17px">📐 Cosine similarity = arrows ke beech ka angle</b>
+      <svg viewBox="0 0 500 120" style="width:100%;height:110px;margin-top:4px">
+        <defs><marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="#fff"/></marker></defs>
+        <line x1="20" y1="110" x2="300" y2="30" stroke="#ffd34d" stroke-width="4" marker-end="url(#ah)"/>
+        <line x1="20" y1="110" x2="310" y2="60" stroke="#4da3ff" stroke-width="4" marker-end="url(#ah)"/>
+        <line x1="20" y1="110" x2="120" y2="5" stroke="#34d399" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ah)"/>
+        <text x="308" y="28" fill="#ffd34d" font-size="15" font-weight="700">Sawaal</text>
+        <text x="318" y="66" fill="#4da3ff" font-size="15" font-weight="700">Leave chunk: chhota angle ✅</text>
+        <text x="128" y="14" fill="#34d399" font-size="15" font-weight="700">Salary chunk: bada angle</text>
+      </svg>
+    </div>
+    <div class="row" data-at="4" style="margin-top:12px;align-items:center;gap:10px;font-size:15px"><b>0</b><div style="flex:1;height:12px;border-radius:6px;background:linear-gradient(90deg,#ff5d5d,#ffb020,#34d399)"></div><b>1</b><span class="muted">koi rishta nahi → bilkul same</span></div>
+  </div>
+  <div>
+    <div class="map" data-at="2" style="height:270px">
+      <div class="ttl">Vector DB ka map</div>
+      ${P(110,95,"Casual leave policy","--blue")}${P(90,170,"Leave carry forward","--blue")}${P(175,140,"Sick leave policy","--blue")}${P(230,55,"Holiday list","--blue")}
+      ${P(320,215,"Salary date","--green")}${P(410,175,"Payslip","--green")}${P(360,250,"Bonus rules","--green")}${P(330,95,"Work from home","--purple")}
+      <svg class="ov" viewBox="0 0 500 270"><line class="draw" data-at="2" style="--d:.8s" x1="135" y1="118" x2="110" y2="95" stroke="#ffd34d" stroke-width="3"/><line class="draw" data-at="2" style="--d:1s" x1="135" y1="118" x2="175" y2="140" stroke="#ffd34d" stroke-width="3"/><line class="draw" data-at="2" style="--d:1.2s" x1="135" y1="118" x2="90" y2="170" stroke="#ffd34d" stroke-width="3"/></svg>
+      ${P(135,118,"Sawaal","--yellow",2," star")}
+    </div>
+    <div class="card" data-at="5" style="--c:var(--green);margin-top:12px;padding:10px 16px;width:500px">
+      <b style="font-size:16px">🎯 Top k = 3 <span class="muted" style="display:inline;font-size:13px">(example scores)</span></b>
+      <div class="mono" style="font-size:14px;line-height:1.7;margin-top:4px">0.89 · Casual leave policy<br>0.81 · Sick leave policy<br>0.74 · Leave carry forward</div>
+    </div>
+  </div>
+</div>`,L:[
+"Ab query wala hissa. Step 5: Retrieval, yaani sahi chunks dhoondna.",
+"User ka sawaal aata hai. Hum sawaal ko bhi same embedding model se vector mein badalte hain.",
+"Ab map par sawaal ka point aata hai, aur hum uske sabse paas wale chunks dhoondte hain.",
+"Paas hona kaise naapte hain? Cosine similarity se. Do arrows ke beech ka angle jitna chhota, meaning utna milta julta.",
+"Score 1 ke paas matlab bahut similar. Score 0 ke paas matlab koi rishta nahi.",
+"Hum top k chunks lete hain, jaise top 3. Ye k hum khud set karte hain. Yahan teeno leave wale chunks aaye."]},
+
+/* 10 */{t:"Step 6: Augment",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--green)">Step 6</span>Augment: prompt banana</div>
+<div class="row" style="gap:26px;align-items:flex-start">
+  <div style="width:330px">
+    <div class="outl" data-at="3" style="margin-top:0">Retriever se aaye top chunks</div>
+    <div class="mini fromL" data-at="3">📄 Every employee gets 12 casual leaves and 10 sick leaves per year.</div>
+    <div class="mini fromL" data-at="3" style="--d:.2s">📄 Unused casual leaves do not carry forward.</div>
+    <div class="mini fromL" data-at="3" style="--d:.4s">📄 Leave must be applied in the HR portal.</div>
+  </div>
+  <div class="card prompt" data-at="1">
+    <div class="ph">🧩 PROMPT jo LLM ko jaayega</div>
+    <div class="psec" data-at="2" data-hl="2" style="--c:var(--orange)"><span class="lab">INSTRUCTION</span>Tum company ke HR assistant ho. Sirf neeche diye CONTEXT se jawab do aur source batao. <span class="r" data-hl="5">Agar jawab context mein nahi hai, to bolo: "Mujhe nahi pata."</span></div>
+    <div class="psec" data-at="3" data-hl="3" style="--c:var(--blue)"><span class="lab">CONTEXT</span>[1] (hr_policy.pdf, page 3) Every employee gets 12 casual leaves and 10 sick leaves per year.<br>[2] (hr_policy.pdf, page 4) Unused casual leaves do not carry forward.</div>
+    <div class="psec" data-at="4" data-hl="4" style="--c:var(--green)"><span class="lab">QUESTION</span>Mujhe saal mein kitni casual leave milti hai?</div>
+  </div>
+</div>`,L:[
+"Step 6: Augment, yaani prompt banana.",
+"Ab hum LLM ke liye ek prompt banate hain. Isme teen hisse hote hain.",
+"Pehla: instruction. Jaise: sirf diye gaye context se jawab do, aur source batao.",
+"Doosra: context, yaani wo chunks jo retriever ne dhoondhe, unke source ke saath.",
+"Teesra: user ka asli sawaal.",
+"Sabse zaroori line: agar context mein jawab nahi hai, to bolo mujhe nahi pata. Ye ek line hallucination bahut kam kar deti hai."]},
+
+/* 11 */{t:"Step 7: Generate",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--purple)">Step 7</span>Generation: LLM jawab likhta hai</div>
+<div class="row" style="gap:30px;align-items:center">
+  <div class="col" style="align-items:center;width:560px">
+    <div class="row" style="align-items:center;gap:12px">
+      <div class="chip c" data-at="0" style="--c:var(--green)">🧩 Prompt</div>
+      <div class="arr" data-at="0" style="--c:var(--purple);flex-basis:60px;--d:.2s"></div>
+      <div class="llm pop" data-at="0" style="--d:.35s">🤖 LLM<div class="dots"><span></span><span></span><span></span></div></div>
+    </div>
+    <div class="b bot good fromL" data-at="1" style="max-width:100%;font-size:21px">Aapko saal mein <b style="display:inline;font-size:inherit">12 casual leave</b> milti hain.<br><span class="cite pop" data-at="2">📎 Source: HR Policy, page 3</span></div>
+    <div class="ba" data-at="1" style="--d:.5s">Pehle: <span class="x">20 leave</span> → Ab: <span class="v">12 leave ✅</span></div>
+  </div>
+  <div class="col" style="flex:1">
+    <div class="card" data-at="2" style="--c:var(--blue)"><b>🔍 Source = bharosa</b><span>User khud page 3 khol kar check kar sakta hai.</span></div>
+    <div class="card" data-at="3" style="--c:var(--purple)"><b>🧠 LLM ne kuch naya nahi seekha</b><span>Humne bas sahi page uske saamne rakh diya.</span></div>
+    <div class="card" data-at="4" style="--c:var(--green)"><b>🔄 Policy badli?</b><span>Document update karo aur dobara index karo. Model retrain nahi.</span></div>
+  </div>
+</div>`,L:[
+"Step 7: Generation. Ab LLM prompt padhta hai aur jawab likhta hai.",
+"Kyunki sahi policy prompt mein hai, jawab ab sahi aata hai: aapko saal mein 12 casual leave milti hain.",
+"Aur saath mein source bhi: HR Policy, page 3. User khud check kar sakta hai. Isse bharosa badhta hai.",
+"Yaad rakho: LLM ne kuch naya seekha nahi. Humne bas sahi page uske saamne rakh diya.",
+"Isliye policy badle, to sirf document update karo aur dobara index karo. Model ko retrain nahi karna padta."]},
+
+/* 12 */{t:"Python example",h:`
+<div class="row" style="gap:22px;align-items:flex-start;margin-top:-14px">
+  <pre class="code" data-at="0" style="width:720px;font-size:12.6px;line-height:1.36;padding:12px 16px">${codeBlocks("code-mini",{1:1,2:2,3:3,4:4,5:6})}</pre>
+  <div class="col" style="flex:1">
+    <div class="card" data-at="0" style="--c:var(--yellow)"><b>🐍 Mini RAG in Python</b><span>Bina kisi library ke. Sirf samajhne ke liye.</span></div>
+    <div data-at="5"><div class="outl" style="margin-top:0">Output (asli run)</div><pre class="out" data-hl="5" style="font-size:12.5px">0.63 | Every employee gets 12 casual leaves a
+0.0 | Salary is credited on the last working
+0.0 | Employees can work from home 2 days a </pre></div>
+    <div data-at="6"><pre class="out" style="font-size:12.5px">Answer only from the context.
+Context: Every employee gets 12 casual leaves and 10 sick leaves per year.
+Question: How many casual leaves do I get?</pre></div>
+    <div class="card" data-at="6" style="--c:var(--teal);padding:10px 14px"><span style="margin:0;font-size:14px">Asli system mein: embed() = embedding model, list = vector DB, aur ye prompt LLM API ko jaata hai.</span></div>
+  </div>
+</div>`,L:[
+"Ab ye sab ek chhote Python program mein dekhte hain. Ye bina kisi library ke chalta hai.",
+"Pehle teen chunks hain: leave policy, work from home, aur salary.",
+"Embed function asli embedding model ki jagah sirf words ginta hai, aur chhote words jaise the, is hata deta hai. Samajhne ke liye ye kaafi hai.",
+"Cosine function do vectors ki similarity nikalta hai, zero se ek ke beech.",
+"Phir sawaal ka vector banake, har chunk se score nikalte hain aur sabse bade score ko upar rakhte hain.",
+"Output dekho: leave wale chunk ka score 0.63 aaya, baaki dono ka zero. Sahi chunk sabse upar hai.",
+"Aakhir mein top chunk se prompt banta hai. Asli system mein ye prompt LLM API ko jaata hai, aur wahan se jawab aata hai."]},
+
+/* 13 */{t:"Advanced: Hybrid + Rerank",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--pink)">Advanced</span>Hybrid search aur Reranking</div>
+<div class="row" style="gap:30px;align-items:flex-start">
+  <div style="width:560px" class="col">
+    <div class="card" data-at="1" style="--c:var(--red)"><b>❓ "ERR-4012 ka matlab kya hai?"</b><span>Vector search meaning dhoondhta hai, exact code ya ID miss kar sakta hai.</span></div>
+    <div class="row" style="gap:12px;align-items:center">
+      <div class="col" style="gap:10px">
+        <div class="chip c fromL" data-at="2" style="--c:var(--orange)">🔤 Keyword search (BM25)<br><span class="muted" style="font-size:13px">exact words, codes, IDs</span></div>
+        <div class="chip c fromL" data-at="2" style="--c:var(--blue);--d:.2s">🧭 Vector search<br><span class="muted" style="font-size:13px">meaning, synonyms</span></div>
+      </div>
+      <div class="arr" data-at="2" style="--c:var(--pink);flex-basis:44px;--d:.4s"></div>
+      <div class="card pop" data-at="2" style="--c:var(--pink);--d:.55s;text-align:center;padding:12px"><b style="font-size:18px">🔀 Merge</b><span style="font-size:13px">jaise RRF</span></div>
+    </div>
+    <div class="chip c" data-at="2" style="--c:var(--green);--d:.8s;align-self:flex-start">= Hybrid search: dono ka fayda</div>
+  </div>
+  <div style="flex:1">
+    <div class="fun" data-at="3" style="width:500px;background:rgba(77,163,255,.25)">🔎 50 chunks<small>fast search, thode rough</small></div>
+    <div class="fun" data-at="3" style="width:420px;background:rgba(167,139,250,.32);margin-top:6px;--d:.3s">🧐 Reranker model<small>sawaal + chunk saath padh kar naya score</small></div>
+    <div class="fun" data-at="3" data-hl="4" style="width:340px;background:rgba(52,211,153,.32);margin-top:6px;--d:.6s">✅ Top 5 → LLM<small>kam par sabse sahi</small></div>
+  </div>
+</div>`,L:[
+"Basic RAG samajh gaye. Ab production mein use hone wali advanced techniques dekhte hain.",
+"Hybrid search: vector search meaning pakadta hai, lekin exact words, jaise error code ya product ID, mein kamzor ho sakta hai.",
+"Isliye keyword search, jaise BM25, aur vector search dono chalao, aur dono ke results ko mila do. Isse hybrid search kehte hain.",
+"Reranking: pehle 20 ya 50 chunks jaldi se nikalo. Phir ek reranker model har chunk ko sawaal ke saath dhyan se padh kar naya score deta hai.",
+"Aakhir mein sirf top 3 ya 5 chunks LLM ko bhejo. Isse accuracy aksar kaafi badh jaati hai."]},
+
+/* 14 */{t:"Advanced: Query tricks",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--pink)">Advanced</span>Query ko smart banao</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  <div class="card" data-at="0" data-hl="0" style="--c:var(--blue)"><b>✏️ Query rewriting</b>
+    <div class="row" style="align-items:center;gap:10px;margin-top:10px"><span class="chip">"aur sick leave?"</span><div class="arr" style="flex-basis:34px;opacity:1"></div><span class="chip c" style="--c:var(--green)">"Sick leave kitni milti hain?"</span></div></div>
+  <div class="card" data-at="1" data-hl="1" style="--c:var(--purple)"><b>🔀 Multi query</b>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><span class="chip">"leave policy?"</span><span class="chip c" style="--c:var(--purple)">casual leave kitni?</span><span class="chip c" style="--c:var(--purple)">leave kaise apply?</span><span class="chip c" style="--c:var(--purple)">carry forward?</span></div></div>
+  <div class="card" data-at="2" data-hl="2" style="--c:var(--orange)"><b>🏷️ Metadata filter</b>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><span class="chip c" style="--c:var(--orange)">country = India</span><span class="chip c" style="--c:var(--orange)">year = 2026</span><span class="chip">🔎 sirf inme search</span></div></div>
+  <div class="card" data-at="3" data-hl="3" style="--c:var(--green)"><b>🔍 Small to big</b>
+    <div style="margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:14px" class="muted">Section 3: Leave policy ...<div style="margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(255,211,77,.2);color:#fff3c4">3.2 Casual leave: 12 per year ← search yahan</div>... poora section LLM ko</div></div>
+</div>`,L:[
+"Query rewriting: user ka sawaal aksar adhura hota hai, jaise: aur sick leave? Search se pehle LLM se sawaal ko poora karwao: sick leave kitni milti hain?",
+"Multi query: ek sawaal ke teen alag versions banao, teeno se search karo, aur results mila do, taaki kuch miss na ho.",
+"Metadata filter: search se pehle filter lagao. Jaise sirf India ki policy, ya sirf 2026 ke documents.",
+"Small to big: search chhote chunks par karo, lekin LLM ko us chunk ka poora parent section bhejo, taaki use poora context mile."]},
+
+/* 15 */{t:"Evaluation",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--teal)">Evaluation</span>Kaise pata chale RAG achha hai?</div>
+<div class="row" style="gap:22px;align-items:flex-start">
+  <div style="width:560px" data-at="1"><table class="t" style="font-size:15px">
+    <tr><th>Test sawaal</th><th>Sahi jawab</th><th>Source</th></tr>
+    <tr><td>Casual leave kitni?</td><td>12 per year</td><td class="mono">hr p3</td></tr>
+    <tr><td>Salary kab aati hai?</td><td>Last working day</td><td class="mono">payroll p1</td></tr>
+    <tr><td>WFH kitne din?</td><td>2 din / week</td><td class="mono">wfh p2</td></tr>
+  </table><div class="muted" style="font-size:14px;margin-top:6px">30 se 50 asli sawaal se shuru karo</div></div>
+  <div class="col" style="flex:1">
+    <div class="card" data-at="2" data-hl="2" style="--c:var(--blue)"><b>🔎 Retrieval: Recall@k</b><span>Sahi chunk top k mein aaya? ✅ ✅ ❌ → 2/3 = 67%</span></div>
+    <div class="card" data-at="3" data-hl="3" style="--c:var(--green)"><b>✍️ Generation</b><span>Faithfulness: jawab sirf context se? · Answer relevance: sawaal ka hi jawab?</span></div>
+  </div>
+</div>
+<div class="row" style="margin-top:18px;align-items:center;gap:14px">
+  <span class="chip c pop" data-at="4" style="--c:var(--orange)">🔧 Change karo</span><div class="arr" data-at="4" style="--c:var(--orange);flex-basis:40px;--d:.2s"></div>
+  <span class="chip c pop" data-at="4" style="--c:var(--blue);--d:.3s">🧪 Test chalao</span><div class="arr" data-at="4" style="--c:var(--blue);flex-basis:40px;--d:.45s"></div>
+  <span class="chip c pop" data-at="4" style="--c:var(--green);--d:.6s">📊 Numbers compare</span>
+  <span class="muted" data-at="4" style="--d:.8s;font-size:15px">jaise: chunk 1000 → 500 tokens, recall 70% → 85% (example)</span>
+</div>
+<div class="row" style="margin-top:14px;gap:10px"><span class="chip c pop" data-at="5" style="--c:var(--purple)">Ragas</span><span class="chip c pop" data-at="5" style="--c:var(--purple);--d:.15s">LLM as a judge</span><span class="chip c pop" data-at="5" style="--c:var(--purple);--d:.3s">Apna test script</span></div>`,L:[
+"RAG bana liya. Ab kaise pata chale ki wo achha kaam kar raha hai? Evaluation se.",
+"Pehle ek test set banao: 30 se 50 asli sawaal, unke sahi jawab, aur jawab kis document mein hai.",
+"Retrieval check karo: kya sahi chunk top k mein aaya? Isse recall at k kehte hain.",
+"Generation check karo: kya jawab sirf context par based hai? Ye faithfulness hai. Aur kya jawab sawaal ka hi hai? Ye answer relevance hai.",
+"Har change ke baad, jaise chunk size ya model badla, ye test dobara chalao aur numbers compare karo.",
+"Ragas jaise tools, ya LLM as a judge, ye checks automate karne mein madad karte hain."]},
+
+/* 16 */{t:"Common mistakes",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--red)">Dhyan do</span>6 common galtiyan</div>
+<div class="mk">
+  <div class="card fromL" data-at="1" data-hl="1"><b>❌ Chunks bahut bade ya bahut chhote</b><span class="fix">✅ Test karke size chuno</span></div>
+  <div class="card fromR" data-at="2" data-hl="2"><b>❌ Indexing aur query mein alag embedding model</b><span class="fix">✅ Dono jagah same model</span></div>
+  <div class="card fromL" data-at="3" data-hl="3"><b>❌ Purana index</b><span class="fix">✅ Document badle to dobara index karo</span></div>
+  <div class="card fromR" data-at="4" data-hl="4"><b>❌ Prompt mein "pata nahi" ka rule nahi</b><span class="fix">✅ Context mein nahi to mana karo</span></div>
+  <div class="card fromL" data-at="5" data-hl="5"><b>❌ Koi evaluation nahi</b><span class="fix">✅ Test set banao, har change par chalao</span></div>
+  <div class="card fromR" data-at="6" data-hl="6"><b>❌ Permissions bhool gaye</b><span class="fix">✅ User ko sirf uske access wale documents</span></div>
+</div>`,L:[
+"Ab sabse common galtiyan, jo log RAG mein karte hain.",
+"Galti 1: chunks bahut bade ya bahut chhote. Test karke size chuno.",
+"Galti 2: indexing aur query mein alag embedding model. Dono jagah same model hona chahiye.",
+"Galti 3: index purana ho gaya. Documents badle, lekin dobara index nahi kiya.",
+"Galti 4: prompt mein ye nahi likha ki jawab na mile to mana karo. Tab LLM phir se bana deta hai.",
+"Galti 5: koi evaluation nahi. Bas do sawaal try karke bol diya ki chal raha hai.",
+"Galti 6: permissions bhool gaye. Har user ko sirf wahi documents milne chahiye jinka use access hai."]},
+
+/* 17 */{t:"RAG vs Fine-tuning",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--yellow)">Interview</span>RAG vs Fine-tuning vs Long context</div>
+<div class="row g3">
+  <div class="card" data-at="1" data-hl="1" style="--c:var(--blue)"><b>🔎 RAG</b><span>Kab: data badalta rehta hai, private hai, aur source dikhana hai.</span><span style="color:#a7f3d0">+ update aasaan, citations</span><span style="color:#fca5a5">− retrieval galat to jawab galat</span></div>
+  <div class="card" data-at="2" data-hl="2" style="--c:var(--purple)"><b>🎛️ Fine-tuning</b><span>Kab: style, format ya behavior badalna hai.</span><span style="color:#a7f3d0">+ consistent tone, chhote prompts</span><span style="color:#fca5a5">− naye facts sikhane ka achha tarika nahi</span></div>
+  <div class="card" data-at="3" data-hl="3" style="--c:var(--orange)"><b>📜 Long context</b><span>Kab: documents kam hain aur prompt mein fit ho jate hain.</span><span style="color:#a7f3d0">+ setup simple</span><span style="color:#fca5a5">− har sawaal par mehenga aur slow</span></div>
+</div>
+<div class="card pop" data-at="4" style="--c:var(--green);margin-top:22px;text-align:center"><b>✅ Aksar: RAG + achha prompt = kaafi. Fine-tuning tab, jab behavior badalna ho.</b></div>`,L:[
+"Interview mein ye sawaal zaroor aata hai: RAG, fine tuning ya long context, kab kya use karein?",
+"RAG: jab jaankari badalti rehti hai, private hai, aur source dikhana hai.",
+"Fine tuning: jab model ka style, format ya behavior badalna hai. Naye facts sikhane ke liye ye achha tarika nahi hai.",
+"Long context: jab documents kam hain aur ek baar mein prompt mein fit ho jate hain. Lekin har sawaal par mehenga aur slow padta hai.",
+"Aksar asli systems mein RAG aur achha prompt kaafi hota hai."]},
+
+/* 18 */{t:"Interview answer",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--yellow)">🎤 30 sec answer</span>Interview mein aise bolo</div>
+<div class="card" data-at="0" style="--c:var(--yellow);padding:22px 26px">
+  <p data-at="1" data-hl="1" style="font-size:22px;line-height:1.5;margin:0 0 12px;border-radius:10px;padding:4px 8px">"RAG means Retrieval Augmented Generation. We split our documents into chunks, convert them into embeddings, and store them in a vector database.</p>
+  <p data-at="2" data-hl="2" style="font-size:22px;line-height:1.5;margin:0 0 12px;border-radius:10px;padding:4px 8px">When a user asks a question, we embed the question, find the most similar chunks, and put them in the prompt with clear instructions.</p>
+  <p data-at="3" data-hl="3" style="font-size:22px;line-height:1.5;margin:0;border-radius:10px;padding:4px 8px">The LLM answers only from that context and cites the source. This reduces hallucination and uses private, fresh data without retraining."</p>
+</div>
+<div class="row" style="margin-top:18px;gap:10px;align-items:center"><span class="muted" data-at="4">Follow up ke liye ready:</span><span class="chip c pop" data-at="4" style="--c:var(--orange)">Chunking</span><span class="chip c pop" data-at="4" style="--c:var(--blue);--d:.1s">Embeddings</span><span class="chip c pop" data-at="4" style="--c:var(--pink);--d:.2s">Hybrid search</span><span class="chip c pop" data-at="4" style="--c:var(--purple);--d:.3s">Reranking</span><span class="chip c pop" data-at="4" style="--c:var(--teal);--d:.4s">Evaluation</span></div>`,L:[
+"Aakhir mein, interview mein RAG 30 second mein aise samjhao.",
+"RAG means Retrieval Augmented Generation. We split our documents into chunks, convert them into embeddings, and store them in a vector database.",
+"When a user asks a question, we embed the question, find the most similar chunks, and put them in the prompt with clear instructions.",
+"The LLM answers only from that context and cites the source. This reduces hallucination and uses private, fresh data without retraining.",
+"Phir follow up sawaalon ke liye ready raho: chunking, embeddings, hybrid search, reranking aur evaluation. Ye sab humne abhi seekha."]},
+
+/* 19 */{t:"Recap",h:`
+<div class="h" data-at="0"><span class="badge" style="--c:var(--green)">Recap</span>Poora RAG, 8 steps mein</div>
+<div style="position:relative;height:330px">
+  <div class="lane-l" data-at="1" style="top:0;color:var(--orange)">Indexing · ek baar</div>
+  <div class="lane" data-hl="1" style="top:34px;border-radius:16px">${node("📄","1 · Load","--orange",1,0)}${arr("--orange",1,.15)}${node("✂️","2 · Chunk","--orange",1,.3)}${arr("--orange",1,.45)}${node("🔢","3 · Embed","--orange",1,.6)}${arr("--orange",1,.75)}${node("🗃️","4 · Store","--orange",1,.9)}</div>
+  <div class="lane-l" data-at="2" style="top:170px;color:var(--blue)">Query · har sawaal par</div>
+  <div class="lane" data-hl="2" style="top:204px;border-radius:16px">${node("❓","5 · Embed sawaal","--blue",2,0)}${arr("--blue",2,.15)}${node("🔎","6 · Retrieve","--teal",2,.3)}${arr("--blue",2,.45)}${node("🧩","7 · Augment","--green",2,.6)}${arr("--blue",2,.75)}${node("🤖","8 · Generate","--purple",2,.9)}</div>
+</div>
+<div class="card pop" data-at="3" style="--c:var(--yellow);text-align:center"><b>🚀 Ab khud banao: apne 5 PDFs par ek mini RAG. All the best!</b></div>`,L:[
+"Chalo, jaldi se recap karte hain.",
+"Indexing: load, chunk, embed, aur store. Ye ek baar hota hai.",
+"Query: sawaal ko embed karo, sahi chunks retrieve karo, prompt mein augment karo, aur LLM se generate karo.",
+"Bas, yahi hai RAG. Ab apne documents par ek chhota RAG khud bana ke dekho. All the best!"]},
+];
+
+/* ---------- player ---------- */
+const $=id=>document.getElementById(id);
+const stage=$("stage"),sceneEl=$("scene"),capEl=$("cap"),chapEl=$("chap");
+const OFF=[];let TOT=0;SC.forEach(s=>{OFF.push(TOT);TOT+=s.L.length});
+const words=t=>t.trim().split(/\s+/).length;
+const est=t=>Math.max(2400,words(t)*400+900);
+const EST=SC.map(s=>s.L.map(est));
+const TOTMS=EST.flat().reduce((a,b)=>a+b,0);
+const SAY=[[/\bRAG\b/g,"R A G"],[/\bLLMs\b/g,"L L Ms"],[/\bLLM\b/g,"L L M"],[/\bAPI\b/g,"A P I"],[/\bPDFs?\b/g,"P D F"],[/\bOCR\b/g,"O C R"],[/\bHNSW\b/g,"H N S W"],[/\bBM25\b/g,"B M 25"],[/\bFAISS\b/g,"face"],[/\bpgvector\b/g,"P G vector"],[/\bHR\b/g,"H R"],[/\bID\b/g,"I D"],[/\btop k\b/g,"top K"],[/\bk\b/g,"K"],[/%/g," percent"]];
+const spk=t=>SAY.reduce((s,[a,b])=>s.replace(a,b),t);
+
+const hash=new URLSearchParams(location.hash.slice(1));
+const SHOT=hash.has("shot");
+let si=0,li=0,playing=false,tok=0,timer=null,voice=null,speed=1;
+let voices=[];
+
+function fit(){const W=innerWidth,H=innerHeight-document.getElementById("bar").offsetHeight;const k=Math.min(W/1280,H/720);stage.style.transform=`scale(${k})`;
+  /* small screens: keep subtitles readable (about 12px or more on the phone) */
+  capEl.style.fontSize=SHOT?"":Math.round(Math.min(30,Math.max(24,12/k)))+"px"}
+addEventListener("resize",fit);
+
+function apply(){
+  const j=li;
+  sceneEl.querySelectorAll("[data-at]").forEach(e=>e.classList.toggle("on",+e.dataset.at<=j));
+  sceneEl.querySelectorAll("[data-off]").forEach(e=>e.classList.toggle("off",+e.dataset.off<=j));
+  sceneEl.querySelectorAll("[data-hl]").forEach(e=>e.classList.toggle("hl",e.dataset.hl.split(",").map(Number).includes(j)));
+  capEl.textContent=SC[si].L[j];
+}
+let shownScene=-1;
+function render(){
+  if(shownScene!==si){
+    shownScene=si;sceneEl.innerHTML=SC[si].h;chapEl.textContent=`Chapter ${si+1} / ${SC.length} · ${SC[si].t}`;
+    if(SHOT){apply()}
+    else{sceneEl.classList.remove("enter");void sceneEl.offsetWidth;sceneEl.classList.add("enter");capEl.textContent=SC[si].L[li];
+      requestAnimationFrame(()=>requestAnimationFrame(apply))}
+  }else apply();
+  ui();
+  try{localStorage.setItem("ragvid-pos",JSON.stringify([si,li]))}catch(e){}
+}
+const mmss=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function ui(){
+  $("play").textContent=playing?"⏸":"▶";
+  const g=OFF[si]+li;$("fill").style.width=(g/(TOT-1)*100)+"%";
+  let done=0;for(let s=0;s<si;s++)done+=EST[s].reduce((a,b)=>a+b,0);for(let l=0;l<li;l++)done+=EST[si][l];
+  $("time").textContent=`~${mmss(done/speed)} / ~${mmss(TOTMS/speed)}`;
+  $("info").textContent=`${si+1}. ${SC[si].t}`;
+  document.querySelectorAll("#menu a").forEach((a,i)=>a.classList.toggle("cur",i===si));
+}
+function step(){
+  clearTimeout(timer);const my=++tok;const text=SC[si].L[li];
+  const next=()=>{
+    if(my!==tok||!playing)return;
+    const last=li>=SC[si].L.length-1;
+    timer=setTimeout(()=>{
+      if(my!==tok||!playing)return;
+      if(!last){li++;render();step()}
+      else if(si<SC.length-1){si++;li=0;render();timer=setTimeout(()=>{if(my===tok&&playing)step()},800)}
+      else{playing=false;ui();capEl.textContent="✅ Video khatam! Chapters (☰) se koi bhi hissa dobara dekho."}
+    },(last?900:350)/speed);
+  };
+  if(voice&&window.speechSynthesis){
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(spk(text));u.voice=voice;u.lang=voice.lang;u.rate=speed;
+    let fin=false;const end=()=>{if(fin)return;fin=true;clearTimeout(fb);next()};
+    const fb=setTimeout(end,est(text)*2.6/speed+6000);
+    u.onend=end;u.onerror=end;
+    setTimeout(()=>{if(my===tok&&playing)speechSynthesis.speak(u)},60);
+  }else timer=setTimeout(next,est(text)/speed);
+}
+function play(){if(playing)return;playing=true;$("ov").style.display="none";ui();step()}
+function pause(){playing=false;tok++;clearTimeout(timer);if(window.speechSynthesis)speechSynthesis.cancel();ui()}
+function toggle(){playing?pause():play()}
+function seek(s,l){const was=playing;pause();si=Math.max(0,Math.min(SC.length-1,s));li=Math.max(0,Math.min(SC[si].L.length-1,l));render();if(was){playing=true;ui();step()}}
+function lineFwd(){if(li<SC[si].L.length-1)seek(si,li+1);else if(si<SC.length-1)seek(si+1,0)}
+function lineBack(){if(li>0)seek(si,li-1);else if(si>0)seek(si-1,SC[si-1].L.length-1)}
+
+/* voices */
+function rank(v){const L=String(v.lang).replace("_","-");return (L==="en-IN"?40:0)+(L==="hi-IN"?30:0)+(/^en/.test(L)?10:0)+(/natural/i.test(v.name)?6:0)+(v.localService?2:0)}
+function loadVoices(){
+  if(!window.speechSynthesis)return;
+  voices=speechSynthesis.getVoices().slice().sort((a,b)=>rank(b)-rank(a));
+  let saved=null;try{saved=localStorage.getItem("ragvid-voice")}catch(e){}
+  const opts=`<option value="">🔇 Voice off (sirf subtitles)</option>`+voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${v.lang})</option>`).join("");
+  for(const id of ["vsel","vsel2"])$(id).innerHTML=opts;
+  let pick=null;
+  if(saved==="off")pick=null;else if(saved){pick=voices.find(v=>v.name===saved)||voices[0]||null}else pick=voices[0]||null;
+  voice=pick;const val=pick?String(voices.indexOf(pick)):"";$("vsel").value=val;$("vsel2").value=val;
+}
+function setVoice(val){voice=val===""?null:voices[+val];$("vsel").value=val;$("vsel2").value=val;try{localStorage.setItem("ragvid-voice",voice?voice.name:"off")}catch(e){}
+  if(playing){pause();play()}}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}
+else{for(const id of ["vsel","vsel2"])$(id).innerHTML=`<option value="">🔇 Voice is browser mein nahi</option>`}
+
+/* controls */
+/* iPhone/iPad: speech must start inside a tap, so speak a silent word on the first tap */
+let unlocked=false;
+function unlock(){if(unlocked||!window.speechSynthesis)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+addEventListener("pointerdown",unlock,true);addEventListener("touchend",unlock,true);addEventListener("click",unlock,true);
+if(matchMedia("(hover:none)").matches||"ontouchstart" in window)document.body.classList.add("touch");
+$("play").onclick=toggle;$("start").onclick=()=>{unlock();play()};
+stage.onclick=()=>{if($("menu").classList.contains("open")){$("menu").classList.remove("open");return}toggle()};
+$("prev").onclick=()=>seek(li>0?si:si-1,0);$("next").onclick=()=>seek(si+1,0);
+$("back").onclick=lineBack;$("fwd").onclick=lineFwd;
+$("vsel").onchange=e=>setVoice(e.target.value);$("vsel2").onchange=e=>setVoice(e.target.value);
+$("spd").onchange=e=>{speed=+e.target.value;ui();if(playing){pause();play()}};
+$("cc").onclick=()=>document.body.classList.toggle("nocap");
+$("fs").onclick=()=>{if(document.fullscreenElement){document.exitFullscreen();return}
+  document.documentElement.requestFullscreen().then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})};
+if(!document.fullscreenEnabled)$("fs").style.display="none";
+addEventListener("orientationchange",()=>setTimeout(fit,300));
+$("prog").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();const g=Math.round((e.clientX-r.left)/r.width*(TOT-1));let s=0;while(s<SC.length-1&&OFF[s+1]<=g)s++;seek(s,g-OFF[s]);$("ov").style.display="none"};
+$("menu").innerHTML=SC.map((s,i)=>`<a href="#" data-i="${i}"><b>${i+1}</b>${esc(s.t)}</a>`).join("");
+$("menu").onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();$("menu").classList.remove("open");$("ov").style.display="none";seek(+a.dataset.i,0);if(!playing)play()};
+$("chapters").onclick=()=>$("menu").classList.toggle("open");
+SC.forEach((s,i)=>{if(i){const t=document.createElement("i");t.style.left=(OFF[i]/(TOT-1)*100)+"%";$("prog").appendChild(t)}});
+addEventListener("keydown",e=>{
+  if(e.target.tagName==="SELECT")return;
+  const k=e.key;
+  if(k===" "){e.preventDefault();toggle()}
+  else if(k==="ArrowRight")lineFwd();else if(k==="ArrowLeft")lineBack();
+  else if(k==="n"||k==="N")seek(si+1,0);else if(k==="p"||k==="P")seek(si-1,0);
+  else if(k==="f"||k==="F")$("fs").click();else if(k==="c"||k==="C")$("cc").click();
+});
+
+/* start */
+if(SHOT){document.body.classList.add("shot","nofx");si=+(hash.get("s")||1)-1;li=+(hash.get("l")||0);if(hash.has("nocap"))document.body.classList.add("nocap")}
+else{
+  try{const p=JSON.parse(localStorage.getItem("ragvid-pos")||"null");
+    if(p&&(p[0]>0||p[1]>0)&&SC[p[0]]){$("resumeWrap").innerHTML=`<button class="alt" id="resume">⏩ Chapter ${p[0]+1} se aage dekho</button>`;
+      $("resume").onclick=()=>{unlock();si=p[0];li=Math.min(p[1],SC[si].L.length-1);shownScene=-1;render();play()}}}catch(e){}
+}
+fit();render();
+</script>
+</body>
+</html>
