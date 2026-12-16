@@ -263,11 +263,11 @@ body.shot #rot{display:none!important}
 <div id="ov"><div class="box">
   <div class="logo3" style="font-size:54px">🔎🧩🤖</div>
   <h1>RAG Animated Notes</h1>
-  <p>19 chapters · animation · example · Python code · lagbhag 15 minute</p>
+  <p>19 chapters · animation · example · Python code · lagbhag 12 minute</p>
   <p><label>Voice: <select id="vsel2"></select></label></p>
   <button class="go" id="start">▶ Video shuru karo</button>
   <div id="resumeWrap"></div>
-  <small><span class="kbd">Keyboard: Space = play/pause · ← → = line · N / P = chapter · F = full screen · C = subtitles<br></span><span class="touchonly">Video par tap = play / pause · ☰ = chapters<br></span>Indian voice (English India ya Hindi India) Hinglish ke liye sabse achhi lagti hai.</small>
+  <small><span class="kbd">Keyboard: Space = play/pause · ← → = line · N / P = chapter · F = full screen · C = subtitles<br></span><span class="touchonly">Video par tap = play / pause · ☰ = chapters<br></span>Voice: Bunty (ElevenLabs). Chaho to upar se browser ki voice bhi chun sakte ho.</small>
 </div></div>
 
 <script type="text/plain" id="code-mini">import math, re
@@ -820,11 +820,13 @@ function ui(){
   $("play").textContent=playing?"⏸":"▶";
   const g=OFF[si]+li;$("fill").style.width=(g/(TOT-1)*100)+"%";
   let done=0;for(let s=0;s<si;s++)done+=EST[s].reduce((a,b)=>a+b,0);for(let l=0;l<li;l++)done+=EST[si][l];
-  $("time").textContent=`~${mmss(done/speed)} / ~${mmss(TOTMS/speed)}`;
+  if(useAudio){const g=gIndex();let d=0;for(let k=1;k<AL[g][0];k++)d+=ADUR[k-1];done=(d+AL[g][1])*1000;$("time").textContent=`${mmss(done/speed)} / ${mmss(ADUR.reduce((a,b)=>a+b,0)*1000/speed)}`}
+  else $("time").textContent=`~${mmss(done/speed)} / ~${mmss(TOTMS/speed)}`;
   $("info").textContent=`${si+1}. ${SC[si].t}`;
   document.querySelectorAll("#menu a").forEach((a,i)=>a.classList.toggle("cur",i===si));
 }
 function step(){
+  if(useAudio){clearTimeout(timer);++tok;if(window.speechSynthesis)speechSynthesis.cancel();startAudio();return}
   clearTimeout(timer);const my=++tok;const text=SC[si].L[li];
   const next=()=>{
     if(my!==tok||!playing)return;
@@ -846,11 +848,39 @@ function step(){
   }else timer=setTimeout(next,est(text)/speed);
 }
 function play(){if(playing)return;playing=true;$("ov").style.display="none";ui();step()}
-function pause(){playing=false;tok++;clearTimeout(timer);if(window.speechSynthesis)speechSynthesis.cancel();ui()}
+function pause(){playing=false;tok++;clearTimeout(timer);try{AU.pause()}catch(e){}if(window.speechSynthesis)speechSynthesis.cancel();ui()}
 function toggle(){playing?pause():play()}
 function seek(s,l){const was=playing;pause();si=Math.max(0,Math.min(SC.length-1,s));li=Math.max(0,Math.min(SC[si].L.length-1,l));render();if(was){playing=true;ui();step()}}
 function lineFwd(){if(li<SC[si].L.length-1)seek(si,li+1);else if(si<SC.length-1)seek(si+1,0)}
 function lineBack(){if(li>0)seek(si,li-1);else if(si>0)seek(si-1,SC[si-1].L.length-1)}
+
+/* ---------- Bunty voice (ElevenLabs MP3s): audio is the clock ---------- */
+/* [part, start sec, end sec] for each of the 110 lines, in order */
+const AL=[[1,0.0,5.27],[1,5.27,10.96],[1,10.96,15.16],[1,15.16,19.61],[1,19.61,24.71],[1,24.71,30.34],[1,30.34,36.7],[1,36.7,41.01],[1,41.01,48.83],[1,48.83,56.35],[1,56.35,61.75],[1,61.75,68.97],[1,68.97,72.07],[1,72.07,74.49],[1,74.49,79.59],[1,79.59,84.94],[1,84.94,91.22],[1,91.22,98.13],[1,98.13,102.94],[1,102.94,107.1],[1,107.1,113.98],[1,113.98,117.83],[1,117.83,125.21],[1,125.21,128.52],[2,0.0,3.34],[2,3.34,12.56],[2,12.56,17.09],[2,17.09,26.6],[2,26.6,34.77],[2,34.77,43.91],[2,43.91,50.25],[2,50.25,59.12],[2,59.12,67.34],[2,67.34,76.15],[2,76.15,83.28],[2,83.28,92.82],[2,92.82,103.07],[2,103.07,108.72],[2,108.72,115.43],[2,115.43,121.96],[2,121.96,128.91],[2,128.91,137.72],[2,137.72,145.33],[2,145.33,154.12],[3,0.0,4.0],[3,4.0,14.16],[3,14.16,23.34],[3,23.34,27.88],[3,27.88,39.34],[3,39.34,44.64],[3,44.64,51.83],[3,51.83,55.85],[3,55.85,59.69],[3,59.69,69.28],[3,69.28,75.34],[3,75.34,82.01],[3,82.01,86.94],[3,86.94,92.64],[3,92.64,99.75],[3,99.75,107.01],[3,107.01,110.38],[3,110.38,120.53],[3,120.53,127.52],[3,127.52,135.01],[3,135.01,142.02],[3,142.02,149.31],[3,149.31,154.59],[4,0.0,4.55],[4,4.55,9.76],[4,9.76,16.5],[4,16.5,21.55],[4,21.55,26.68],[4,26.68,35.81],[4,35.81,42.84],[4,42.84,45.77],[4,45.77,54.33],[4,54.33,63.84],[4,63.84,73.32],[4,73.32,80.75],[4,80.75,91.89],[4,91.89,100.69],[4,100.69,109.62],[4,109.62,119.41],[4,119.41,127.71],[4,127.71,133.47],[4,133.47,140.19],[4,140.19,149.65],[4,149.65,154.37],[4,154.37,160.91],[5,0.0,2.38],[5,2.38,8.99],[5,8.99,16.23],[5,16.23,23.23],[5,23.23,31.27],[5,31.27,38.18],[5,38.18,45.24],[5,45.24,52.29],[5,52.29,58.76],[5,58.76,67.94],[5,67.94,76.58],[5,76.58,81.79],[5,81.79,87.07],[5,87.07,97.64],[5,97.64,106.47],[5,106.47,117.07],[5,117.07,125.31],[5,125.31,127.88],[5,127.88,133.67],[5,133.67,141.59],[5,141.59,148.69]];
+const ADUR=[128.52, 154.12, 154.59, 160.91, 148.69];
+const AU=new Audio();AU.preload="auto";
+let useAudio=true,audioOK=true,curPart=0;
+const gIndex=()=>OFF[si]+li;
+function lineAt(part,t){let g=-1;for(let i=0;i<AL.length;i++){if(AL[i][0]===part&&AL[i][1]<=t+0.05)g=i}return g}
+function setG(g){let s=0;while(s<SC.length-1&&OFF[s+1]<=g)s++;si=s;li=g-OFF[s]}
+function startAudio(){
+  const [part,t0]=AL[gIndex()];
+  const go=()=>{try{AU.currentTime=t0}catch(e){}AU.playbackRate=speed;AU.play().catch(()=>{})};
+  if(curPart!==part){curPart=part;AU.src=`voice-script/part${part}.mp3`;AU.addEventListener("loadedmetadata",go,{once:true});AU.load()}
+  else go();
+}
+AU.addEventListener("timeupdate",()=>{
+  if(!playing||!useAudio)return;
+  const g=lineAt(curPart,AU.currentTime);
+  if(g>=0&&g!==gIndex()){setG(g);render()}
+});
+AU.addEventListener("ended",()=>{
+  if(!playing||!useAudio)return;
+  if(curPart<5){setG(AL.findIndex(x=>x[0]===curPart+1));render();startAudio()}
+  else{playing=false;ui();capEl.textContent="✅ Video khatam! Chapters (☰) se koi bhi hissa dobara dekho."}
+});
+AU.addEventListener("error",()=>{if(!useAudio)return;audioOK=false;useAudio=false;
+  if(playing){capEl.textContent="⚠️ Bunty voice ki file nahi mili, browser ki voice se chala rahe hain.";pause();play()}});
 
 /* voices */
 function rank(v){const L=String(v.lang).replace("_","-");return (L==="en-IN"?40:0)+(L==="hi-IN"?30:0)+(/^en/.test(L)?10:0)+(/natural/i.test(v.name)?6:0)+(v.localService?2:0)}
@@ -858,16 +888,18 @@ function loadVoices(){
   if(!window.speechSynthesis)return;
   voices=speechSynthesis.getVoices().slice().sort((a,b)=>rank(b)-rank(a));
   let saved=null;try{saved=localStorage.getItem("ragvid-voice")}catch(e){}
-  const opts=`<option value="">🔇 Voice off (sirf subtitles)</option>`+voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${v.lang})</option>`).join("");
+  const opts=(audioOK?`<option value="bunty">🎙️ Bunty (Hindi, ElevenLabs)</option>`:"")+`<option value="">🔇 Voice off (sirf subtitles)</option>`+voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${v.lang})</option>`).join("");
   for(const id of ["vsel","vsel2"])$(id).innerHTML=opts;
   let pick=null;
-  if(saved==="off")pick=null;else if(saved){pick=voices.find(v=>v.name===saved)||voices[0]||null}else pick=voices[0]||null;
-  voice=pick;const val=pick?String(voices.indexOf(pick)):"";$("vsel").value=val;$("vsel2").value=val;
+  if(saved==="off")pick=null;else if(saved&&saved!=="bunty"){pick=voices.find(v=>v.name===saved)||voices[0]||null}else pick=voices[0]||null;
+  voice=pick;useAudio=audioOK&&(!saved||saved==="bunty");
+  const val=useAudio?"bunty":pick?String(voices.indexOf(pick)):"";$("vsel").value=val;$("vsel2").value=val;
 }
-function setVoice(val){voice=val===""?null:voices[+val];$("vsel").value=val;$("vsel2").value=val;try{localStorage.setItem("ragvid-voice",voice?voice.name:"off")}catch(e){}
+function setVoice(val){const was=playing;if(was)pause();useAudio=val==="bunty";voice=(val===""||useAudio)?null:voices[+val];$("vsel").value=val;$("vsel2").value=val;try{localStorage.setItem("ragvid-voice",useAudio?"bunty":voice?voice.name:"off")}catch(e){}
+  if(was){play();return}
   if(playing){pause();play()}}
 if(window.speechSynthesis){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}
-else{for(const id of ["vsel","vsel2"])$(id).innerHTML=`<option value="">🔇 Voice is browser mein nahi</option>`}
+else{for(const id of ["vsel","vsel2"])$(id).innerHTML=`<option value="bunty">🎙️ Bunty (Hindi, ElevenLabs)</option><option value="">🔇 Voice off (sirf subtitles)</option>`;$("vsel").value="bunty";$("vsel2").value="bunty"}
 
 /* controls */
 /* iPhone/iPad: speech must start inside a tap, so speak a silent word on the first tap */
@@ -880,7 +912,7 @@ stage.onclick=()=>{if($("menu").classList.contains("open")){$("menu").classList.
 $("prev").onclick=()=>seek(li>0?si:si-1,0);$("next").onclick=()=>seek(si+1,0);
 $("back").onclick=lineBack;$("fwd").onclick=lineFwd;
 $("vsel").onchange=e=>setVoice(e.target.value);$("vsel2").onchange=e=>setVoice(e.target.value);
-$("spd").onchange=e=>{speed=+e.target.value;ui();if(playing){pause();play()}};
+$("spd").onchange=e=>{speed=+e.target.value;AU.playbackRate=speed;ui();if(playing&&!useAudio){pause();play()}};
 $("cc").onclick=()=>document.body.classList.toggle("nocap");
 $("fs").onclick=()=>{if(document.fullscreenElement){document.exitFullscreen();return}
   document.documentElement.requestFullscreen().then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})};
