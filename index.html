@@ -357,7 +357,7 @@ const SC=[
 "Retrieval matlab: aapke documents mein se sahi jaankari dhoondna.",
 "Augmented matlab: us jaankari ko user ke sawaal ke saath jodna.",
 "Generation matlab: LLM us jaankari ko padh kar jawab likhta hai.",
-"Har step hum animation, real life example, aur Python code ke saath dekhenge. Chalo shuru karte hain."]},
+"Har step animation, example aur Python code ke saath dekhenge. Chalo shuru karte hain."]},
 
 /* 2 */{t:"Problem",h:`
 <div class="h" data-at="0"><span class="badge" style="--c:var(--red)">Problem</span>LLM akela kya galti karta hai?</div>
@@ -377,10 +377,10 @@ const SC=[
     <div class="card pop" data-at="6" style="--c:var(--green);width:520px"><b>✅ RAG = in teeno ka solution</b></div>
   </div>
 </div>`,L:[
-"Pehle problem samjho. Maan lo aapki company ne ek AI chatbot banaya, jo sirf LLM par chalta hai.",
+"Pehle problem samjho. Maan lo company ne ek AI chatbot banaya, jo sirf LLM par chalta hai.",
 "Ek employee poochta hai: mujhe saal mein kitni casual leave milti hai?",
 "LLM confident hokar bolta hai: 20 leave. Lekin company ki policy mein 12 likha hai. Jawab galat hai.",
-"Aisa kyun hua? Pehla reason: LLM ki training ek date tak hoti hai. Usse aage ka use pata nahi. Isse knowledge cutoff kehte hain.",
+"Pehla reason: LLM ki training ek date tak hoti hai, uske baad ka use pata nahi. Isse knowledge cutoff kehte hain.",
 "Doosra reason: aapki company ke private documents LLM ne kabhi dekhe hi nahi.",
 "Teesra reason: jab LLM ko jawab nahi pata, tab bhi wo kuch bana deta hai. Isse hallucination kehte hain.",
 "RAG in teeno problems ka seedha solution hai."]},
@@ -398,7 +398,7 @@ const SC=[
 </div>`,L:[
 "Ek simple example lo: exam.",
 "Closed book exam mein student sirf yaad se likhta hai. Yaad nahi to guess karta hai.",
-"Open book exam mein student pehle book mein sahi page dhoondta hai, phir us page ko padh kar jawab likhta hai.",
+"Open book exam mein student pehle sahi page dhoondta hai, phir padh kar jawab likhta hai.",
 "RAG mein LLM ko open book exam milta hai. Isliye jawab sahi aur proof ke saath aata hai.",
 "Book hai aapke documents. Sahi page dhoondne wala hai retriever. Aur jawab likhne wala hai LLM."]},
 
@@ -417,9 +417,9 @@ const SC=[
   <div class="chip" data-at="5" style="position:absolute;top:372px;left:0">👇 Ab har step detail mein</div>
 </div>`,L:[
 "Ab poora RAG system ek nazar mein dekhte hain. Isme do hisse hote hain.",
-"Pehla hissa: Indexing. Ye kaam pehle se, ek baar hota hai, jab documents aate hain.",
+"Pehla hissa: Indexing. Ye ek baar, pehle se hota hai.",
 "Documents ko load karo, chhote tukdon mein kaato, har tukde ko numbers mein badlo, aur vector database mein save karo.",
-"Doosra hissa: Query. Ye har sawaal par chalta hai, jab user kuch poochta hai.",
+"Doosra hissa: Query. Ye har sawaal par chalta hai.",
 "Sawaal ko bhi numbers mein badlo, database mein milte julte tukde dhoondo, unhe prompt mein daalo, aur LLM se jawab lo.",
 "Ab har step ko detail mein, example ke saath dekhte hain."]},
 
@@ -445,8 +445,8 @@ const SC=[
 "Step 1: Documents load karna.",
 "Aapka data alag alag jagah hota hai: PDF, Word files, website, database, wiki, ya emails.",
 "Loader ka kaam hai har file se saaf, plain text nikalna.",
-"Saath mein metadata bhi rakho: file ka naam, page number, date. Baad mein source dikhane aur filter karne mein ye kaam aata hai.",
-"Technical example: Python mein pypdf library se PDF ka har page ka text, source aur page number ke saath, aise nikalte hain.",
+"Saath mein metadata bhi rakho: file ka naam, page number, date. Ye source dikhane aur filter karne mein kaam aata hai.",
+"Python mein pypdf library se har page ka text, source aur page number ke saath aise nikalte hain.",
 "Dhyan rakho: scanned PDF mein text nahi hota, sirf photo hoti hai. Wahan pehle OCR lagana padta hai."]},
 
 /* 6 */{t:"Step 2: Chunking",h:`
@@ -474,12 +474,12 @@ const SC=[
   <div class="card" data-at="6" style="--c:var(--purple);flex:1;--d:.4s"><b>🧠 Semantic</b><span>Jahan topic badle wahan kaato. Smart, thoda slow.</span></div>
 </div>`,L:[
 "Step 2: Chunking, yaani document ko chhote tukdon mein kaatna.",
-"Kyun? Poori 50 page ki file har baar LLM ko bhejna mehenga hai, slow hai, aur LLM ka focus bhi bhatak jata hai.",
+"Kyun? Poori 50 page ki file har baar LLM ko bhejna mehenga aur slow hai, aur focus bhi bhatak jata hai.",
 "Isliye hum document ko chunks mein kaatte hain. Har chunk ek chhote paragraph jaisa hota hai, ek hi baat ke baare mein.",
 "Overlap ka matlab: do chunks ke beech thoda text dono mein repeat hota hai, taaki koi baat beech se kat na jaye.",
 "Bahut bade chunks mein faltu text zyada hota hai. Bahut chhote chunks mein context toot jata hai.",
-"Shuruaat ke liye aksar 300 se 800 tokens ka chunk aur 10 se 20 percent overlap try karte hain. Phir test karke adjust karte hain.",
-"Kaatne ke teen tarike: fixed size, paragraph ya heading ke hisaab se, aur semantic chunking, jo meaning badalne par kaatta hai."]},
+"Shuruaat ke liye 300 se 800 tokens ka chunk aur 10 se 20 percent overlap try karo, phir test karke adjust karo.",
+"Kaatne ke teen tarike: fixed size, paragraph ya heading se, aur semantic, jo meaning badalne par kaatta hai."]},
 
 /* 7 */{t:"Step 3: Embeddings",h:`
 <div class="h" data-at="0"><span class="badge" style="--c:var(--orange)">Step 3</span>Embeddings: text ko numbers mein badlo</div>
@@ -506,8 +506,8 @@ const SC=[
 "Ye numbers text ka meaning pakadte hain. Ek vector mein sainkdon ya hazaaron numbers hote hain.",
 "Isse ek map ki tarah socho. Jinka meaning milta julta hai, wo map par paas paas aate hain.",
 "Casual leave, chhutti aur sick leave ek jagah. Salary, payslip aur bonus doosri jagah.",
-"Isliye RAG sirf same words nahi, same meaning bhi dhoondh leta hai. User chhutti likhe, to bhi leave wala chunk mil jata hai.",
-"Important: indexing aur query, dono mein same embedding model use karo. Hindi ya Hinglish data ho to multilingual model chuno."]},
+"Isliye RAG same meaning bhi dhoondh leta hai. User chhutti likhe, to bhi leave wala chunk milta hai.",
+"Indexing aur query, dono mein same embedding model use karo. Hindi ya Hinglish data ho to multilingual model chuno."]},
 
 /* 8 */{t:"Step 4: Vector DB",h:`
 <div class="h" data-at="0"><span class="badge" style="--c:var(--orange)">Step 4</span>Vector database mein save karna</div>
@@ -529,8 +529,8 @@ const SC=[
 "Har chunk ke liye hum teen cheezein save karte hain: uska vector, uska asli text, aur metadata.",
 "Kuch popular options: FAISS, Chroma, pgvector jo Postgres ke andar chalta hai, Qdrant, Pinecone aur Weaviate.",
 "Lakhon chunks ho to har sawaal par har ek se compare karna slow hoga.",
-"Isliye vector database ek smart index banata hai, jaise HNSW. Ye library ke index jaisa hai: seedha sahi shelf par le jata hai. Isse approximate nearest neighbor search kehte hain.",
-"Yahan indexing khatam. Ye kaam ek baar hota hai, aur jab naye documents aayein tab update hota hai."]},
+"Isliye vector database HNSW jaisa smart index banata hai, jo seedha sahi shelf par le jata hai. Ise approximate nearest neighbor search kehte hain.",
+"Yahan indexing khatam. Naye documents aayein tab ise update karo."]},
 
 /* 9 */{t:"Step 5: Retrieval",h:`
 <div class="h" data-at="0"><span class="badge" style="--c:var(--blue)">Step 5</span>Retrieval: sahi chunks dhoondna</div>
@@ -568,11 +568,11 @@ const SC=[
   </div>
 </div>`,L:[
 "Ab query wala hissa. Step 5: Retrieval, yaani sahi chunks dhoondna.",
-"User ka sawaal aata hai. Hum sawaal ko bhi same embedding model se vector mein badalte hain.",
-"Ab map par sawaal ka point aata hai, aur hum uske sabse paas wale chunks dhoondte hain.",
+"Sawaal ko bhi same embedding model se vector mein badlo.",
+"Phir map par sawaal ke sabse paas wale chunks dhoondo.",
 "Paas hona kaise naapte hain? Cosine similarity se. Do arrows ke beech ka angle jitna chhota, meaning utna milta julta.",
 "Score 1 ke paas matlab bahut similar. Score 0 ke paas matlab koi rishta nahi.",
-"Hum top k chunks lete hain, jaise top 3. Ye k hum khud set karte hain. Yahan teeno leave wale chunks aaye."]},
+"Hum top k chunks lete hain, jaise top 3. Yahan teeno leave wale chunks aaye."]},
 
 /* 10 */{t:"Step 6: Augment",h:`
 <div class="h" data-at="0"><span class="badge" style="--c:var(--green)">Step 6</span>Augment: prompt banana</div>
@@ -617,9 +617,9 @@ const SC=[
 </div>`,L:[
 "Step 7: Generation. Ab LLM prompt padhta hai aur jawab likhta hai.",
 "Kyunki sahi policy prompt mein hai, jawab ab sahi aata hai: aapko saal mein 12 casual leave milti hain.",
-"Aur saath mein source bhi: HR Policy, page 3. User khud check kar sakta hai. Isse bharosa badhta hai.",
+"Saath mein source bhi: HR Policy, page 3. User khud check kar sakta hai.",
 "Yaad rakho: LLM ne kuch naya seekha nahi. Humne bas sahi page uske saamne rakh diya.",
-"Isliye policy badle, to sirf document update karo aur dobara index karo. Model ko retrain nahi karna padta."]},
+"Policy badle to bas document dobara index karo. Model retrain nahi karna padta."]},
 
 /* 12 */{t:"Python example",h:`
 <div class="row" style="gap:22px;align-items:flex-start;margin-top:-14px">
@@ -635,13 +635,13 @@ Question: How many casual leaves do I get?</pre></div>
     <div class="card" data-at="6" style="--c:var(--teal);padding:10px 14px"><span style="margin:0;font-size:14px">Asli system mein: embed() = embedding model, list = vector DB, aur ye prompt LLM API ko jaata hai.</span></div>
   </div>
 </div>`,L:[
-"Ab ye sab ek chhote Python program mein dekhte hain. Ye bina kisi library ke chalta hai.",
+"Ab ye sab ek chhote Python program mein dekhte hain, bina kisi library ke.",
 "Pehle teen chunks hain: leave policy, work from home, aur salary.",
-"Embed function asli embedding model ki jagah sirf words ginta hai, aur chhote words jaise the, is hata deta hai. Samajhne ke liye ye kaafi hai.",
+"Embed function asli model ki jagah sirf words ginta hai, aur the, is jaise chhote words hata deta hai.",
 "Cosine function do vectors ki similarity nikalta hai, zero se ek ke beech.",
-"Phir sawaal ka vector banake, har chunk se score nikalte hain aur sabse bade score ko upar rakhte hain.",
+"Phir sawaal ka har chunk se score nikalte hain, aur sabse bada score upar.",
 "Output dekho: leave wale chunk ka score 0.63 aaya, baaki dono ka zero. Sahi chunk sabse upar hai.",
-"Aakhir mein top chunk se prompt banta hai. Asli system mein ye prompt LLM API ko jaata hai, aur wahan se jawab aata hai."]},
+"Aakhir mein top chunk se prompt banta hai. Asli system mein ye prompt LLM API ko jaata hai."]},
 
 /* 13 */{t:"Advanced: Hybrid + Rerank",h:`
 <div class="h" data-at="0"><span class="badge" style="--c:var(--pink)">Advanced</span>Hybrid search aur Reranking</div>
@@ -664,10 +664,10 @@ Question: How many casual leaves do I get?</pre></div>
     <div class="fun" data-at="3" data-hl="4" style="width:340px;background:rgba(52,211,153,.32);margin-top:6px;--d:.6s">✅ Top 5 → LLM<small>kam par sabse sahi</small></div>
   </div>
 </div>`,L:[
-"Basic RAG samajh gaye. Ab production mein use hone wali advanced techniques dekhte hain.",
+"Ab production wali advanced techniques dekhte hain.",
 "Hybrid search: vector search meaning pakadta hai, lekin exact words, jaise error code ya product ID, mein kamzor ho sakta hai.",
 "Isliye keyword search, jaise BM25, aur vector search dono chalao, aur dono ke results ko mila do. Isse hybrid search kehte hain.",
-"Reranking: pehle 20 ya 50 chunks jaldi se nikalo. Phir ek reranker model har chunk ko sawaal ke saath dhyan se padh kar naya score deta hai.",
+"Reranking: pehle 20 ya 50 chunks jaldi nikalo. Phir reranker model har chunk ko sawaal ke saath padh kar naya score deta hai.",
 "Aakhir mein sirf top 3 ya 5 chunks LLM ko bhejo. Isse accuracy aksar kaafi badh jaati hai."]},
 
 /* 14 */{t:"Advanced: Query tricks",h:`
@@ -682,7 +682,7 @@ Question: How many casual leaves do I get?</pre></div>
   <div class="card" data-at="3" data-hl="3" style="--c:var(--green)"><b>🔍 Small to big</b>
     <div style="margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:14px" class="muted">Section 3: Leave policy ...<div style="margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(255,211,77,.2);color:#fff3c4">3.2 Casual leave: 12 per year ← search yahan</div>... poora section LLM ko</div></div>
 </div>`,L:[
-"Query rewriting: user ka sawaal aksar adhura hota hai, jaise: aur sick leave? Search se pehle LLM se sawaal ko poora karwao: sick leave kitni milti hain?",
+"Query rewriting: sawaal aksar adhura hota hai, jaise: aur sick leave? Search se pehle LLM se use poora karwao: sick leave kitni milti hain?",
 "Multi query: ek sawaal ke teen alag versions banao, teeno se search karo, aur results mila do, taaki kuch miss na ho.",
 "Metadata filter: search se pehle filter lagao. Jaise sirf India ki policy, ya sirf 2026 ke documents.",
 "Small to big: search chhote chunks par karo, lekin LLM ko us chunk ka poora parent section bhejo, taaki use poora context mile."]},
@@ -712,7 +712,7 @@ Question: How many casual leaves do I get?</pre></div>
 "Pehle ek test set banao: 30 se 50 asli sawaal, unke sahi jawab, aur jawab kis document mein hai.",
 "Retrieval check karo: kya sahi chunk top k mein aaya? Isse recall at k kehte hain.",
 "Generation check karo: kya jawab sirf context par based hai? Ye faithfulness hai. Aur kya jawab sawaal ka hi hai? Ye answer relevance hai.",
-"Har change ke baad, jaise chunk size ya model badla, ye test dobara chalao aur numbers compare karo.",
+"Har change ke baad ye test dobara chalao aur numbers compare karo.",
 "Ragas jaise tools, ya LLM as a judge, ye checks automate karne mein madad karte hain."]},
 
 /* 16 */{t:"Common mistakes",h:`
@@ -725,13 +725,13 @@ Question: How many casual leaves do I get?</pre></div>
   <div class="card fromL" data-at="5" data-hl="5"><b>❌ Koi evaluation nahi</b><span class="fix">✅ Test set banao, har change par chalao</span></div>
   <div class="card fromR" data-at="6" data-hl="6"><b>❌ Permissions bhool gaye</b><span class="fix">✅ User ko sirf uske access wale documents</span></div>
 </div>`,L:[
-"Ab sabse common galtiyan, jo log RAG mein karte hain.",
+"Ab RAG ki common galtiyan.",
 "Galti 1: chunks bahut bade ya bahut chhote. Test karke size chuno.",
 "Galti 2: indexing aur query mein alag embedding model. Dono jagah same model hona chahiye.",
 "Galti 3: index purana ho gaya. Documents badle, lekin dobara index nahi kiya.",
 "Galti 4: prompt mein ye nahi likha ki jawab na mile to mana karo. Tab LLM phir se bana deta hai.",
 "Galti 5: koi evaluation nahi. Bas do sawaal try karke bol diya ki chal raha hai.",
-"Galti 6: permissions bhool gaye. Har user ko sirf wahi documents milne chahiye jinka use access hai."]},
+"Galti 6: permissions bhool gaye. User ko sirf apne access wale documents milne chahiye."]},
 
 /* 17 */{t:"RAG vs Fine-tuning",h:`
 <div class="h" data-at="0"><span class="badge" style="--c:var(--yellow)">Interview</span>RAG vs Fine-tuning vs Long context</div>
@@ -741,10 +741,10 @@ Question: How many casual leaves do I get?</pre></div>
   <div class="card" data-at="3" data-hl="3" style="--c:var(--orange)"><b>📜 Long context</b><span>Kab: documents kam hain aur prompt mein fit ho jate hain.</span><span style="color:#a7f3d0">+ setup simple</span><span style="color:#fca5a5">− har sawaal par mehenga aur slow</span></div>
 </div>
 <div class="card pop" data-at="4" style="--c:var(--green);margin-top:22px;text-align:center"><b>✅ Aksar: RAG + achha prompt = kaafi. Fine-tuning tab, jab behavior badalna ho.</b></div>`,L:[
-"Interview mein ye sawaal zaroor aata hai: RAG, fine tuning ya long context, kab kya use karein?",
+"Interview ka pakka sawaal: RAG, fine tuning ya long context, kab kya?",
 "RAG: jab jaankari badalti rehti hai, private hai, aur source dikhana hai.",
 "Fine tuning: jab model ka style, format ya behavior badalna hai. Naye facts sikhane ke liye ye achha tarika nahi hai.",
-"Long context: jab documents kam hain aur ek baar mein prompt mein fit ho jate hain. Lekin har sawaal par mehenga aur slow padta hai.",
+"Long context: jab documents kam hain aur prompt mein fit ho jate hain. Par har sawaal par mehenga aur slow hai.",
 "Aksar asli systems mein RAG aur achha prompt kaafi hota hai."]},
 
 /* 18 */{t:"Interview answer",h:`
@@ -759,7 +759,7 @@ Question: How many casual leaves do I get?</pre></div>
 "RAG means Retrieval Augmented Generation. We split our documents into chunks, convert them into embeddings, and store them in a vector database.",
 "When a user asks a question, we embed the question, find the most similar chunks, and put them in the prompt with clear instructions.",
 "The LLM answers only from that context and cites the source. This reduces hallucination and uses private, fresh data without retraining.",
-"Phir follow up sawaalon ke liye ready raho: chunking, embeddings, hybrid search, reranking aur evaluation. Ye sab humne abhi seekha."]},
+"Follow up ke liye ready raho: chunking, embeddings, hybrid search, reranking aur evaluation."]},
 
 /* 19 */{t:"Recap",h:`
 <div class="h" data-at="0"><span class="badge" style="--c:var(--green)">Recap</span>Poora RAG, 8 steps mein</div>
@@ -773,7 +773,7 @@ Question: How many casual leaves do I get?</pre></div>
 "Chalo, jaldi se recap karte hain.",
 "Indexing: load, chunk, embed, aur store. Ye ek baar hota hai.",
 "Query: sawaal ko embed karo, sahi chunks retrieve karo, prompt mein augment karo, aur LLM se generate karo.",
-"Bas, yahi hai RAG. Ab apne documents par ek chhota RAG khud bana ke dekho. All the best!"]},
+"Bas, yahi hai RAG. Ab apne documents par khud ek chhota RAG banao. All the best!"]},
 ];
 
 /* ---------- player ---------- */
